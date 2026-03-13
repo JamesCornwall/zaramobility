@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zara Mobility</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Firebase v10 compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0A3A5D 0%, #1a5a7d 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+        
+        .logo-subtitle {
+            font-size: 18px;
+            color: #0A3A5D;
+            margin-top: 8px;
+        }
+        
+        .divider {
+            height: 3px;
+            background: #B3272E;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #0A3A5D;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #083050;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-danger {
+            background: #B3272E;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #901f24;
+        }
+        
+        .btn-secondary {
+            background: #D5E8F0;
+            color: #0A3A5D;
+        }
+        
+        .btn-secondary:hover {
+            background: #b8d4e3;
+        }
+        
+        .login-box {
+            max-width: 400px;
+            margin: 100px auto;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-title {
+            color: #0A3A5D;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #D5E8F0 0%, #e8f4f8 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #0A3A5D;
+        }
+        
+        .stat-card.highlight {
+            background: linear-gradient(135deg, #B3272E 0%, #d43038 100%);
+            color: white;
+            border-left-color: #901f24;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card.highlight .stat-label {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0A3A5D;
+        }
+        
+        .stat-card.highlight .stat-value {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #0A3A5D;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #D5E8F0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #0A3A5D;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: #0A3A5D;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .delete-btn {
+            background: #B3272E;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .delete-btn:hover {
+            background: #901f24;
+        }
+        
+        .alert {
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #D5E8F0;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #0A3A5D;
+            border-bottom-color: #B3272E;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .filter-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .no-print {
+            /* Nascosto in stampa */
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // ===== FIREBASE INIT =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyB3qNd6NruJ7nO7UBh1VoA7YwlG2NEbMKs",
+            authDomain: "zaramobility.firebaseapp.com",
+            projectId: "zaramobility",
+            storageBucket: "zaramobility.firebasestorage.app",
+            messagingSenderId: "878468916982",
+            appId: "1:878468916982:web:34a6466cd2ce2ca28f2ed7",
+            measurementId: "G-B8VKMGHNVY"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const firebaseAuth = firebase.auth();
+        const firebaseDb = firebase.firestore();
+        // ===== END FIREBASE INIT =====
+
+        // Configura PDF.js worker (lazy, solo quando serve)
+        const configuraPDFWorker = () => {
+            if (typeof pdfjsLib !== 'undefined') {
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+        };
+
+        // Funzione estrazione e parsing testo da PDF (calibrata su UnipolRental)
+        const estraiDatiDaPDF = async (file, onResult, onError) => {
+            try {
+                configuraPDFWorker();
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let pagine = [];
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const content = await page.getTextContent();
+                    pagine.push(content.items.map(item => item.str).join(' '));
+                }
+                const testo = pagine.join(' ').replace(/\s+/g, ' ');
+                const dati = {};
+
+                // 1. NOME COGNOME
+                // Metodo A: "Nome e cognome: GIULIANA MALERBA" — versione con spazi (PDF.js browser)
+                const mNC = testo.match(/Nome\s+e\s+cognome\s*:\s*([A-Z]{2,})\s+([A-Z]{2,})/);
+                if (mNC) {
+                    dati.nome = mNC[1].charAt(0) + mNC[1].slice(1).toLowerCase();
+                    dati.cognome = mNC[2].charAt(0) + mNC[2].slice(1).toLowerCase();
+                }
+                // Metodo A2: "Nomeecognome:GIULIANA MALERBA" — versione parzialmente concatenata
+                if (!dati.nome) {
+                    const mNC2 = testo.match(/Nomeecognome:\s*([A-Z]{2,})\s+([A-Z]{2,})/);
+                    if (mNC2) {
+                        dati.nome = mNC2[1].charAt(0) + mNC2[1].slice(1).toLowerCase();
+                        dati.cognome = mNC2[2].charAt(0) + mNC2[2].slice(1).toLowerCase();
+                    }
+                }
+                // Metodo B: parola dopo "Pag\d" — "Pag1 a6 GIULIANA MALERBA" (fallback)
+                if (!dati.nome) {
+                    const skipWords = ['DOS','NLT','PDF','IVA','CVT','SUV','KWW','PROPOSTA','ORDINE','VEICOLO'];
+                    const mPag = testo.match(/Pag\d[^A-Z]{1,10}([A-Z]{3,})\s+([A-Z]{3,})(?=\s)/);
+                    if (mPag && !skipWords.includes(mPag[1]) && !skipWords.includes(mPag[2])) {
+                        dati.nome = mPag[1].charAt(0) + mPag[1].slice(1).toLowerCase();
+                        dati.cognome = mPag[2].charAt(0) + mPag[2].slice(1).toLowerCase();
+                    }
+                }
+
+                // 2. CODICE FISCALE: 16 caratteri alfanumerici standard IT
+                const mCF = testo.match(/\b([A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z])\b/);
+                if (mCF) dati.codiceFiscale = mCF[1];
+
+                // 3. DATA NASCITA: "Nato/a a GENOVA il 04/11/1975"
+                const mNascita = testo.match(/Nato\/a\s+a\s+[A-Z]+\s+il\s+(\d{2})\/(\d{2})\/(\d{4})/i);
+                if (mNascita) dati.dataNascita = mNascita[3] + '-' + mNascita[2] + '-' + mNascita[1];
+
+                // 4. DATA CREAZIONE PROPOSTA
+                const mData = testo.match(/Data creazione (\d{2})-(\d{2})-(\d{4})/);
+                if (mData) dati.data = mData[3] + '-' + mData[2] + '-' + mData[1];
+
+                // 3. VEICOLO: MARCA ... MODELLO (max 3 parole, stop a cifre o parole ripetute)
+                const mVeicolo = testo.match(/MARCA ([A-Z]+(?:\s[A-Z]+)*) MODELLO ((?:[A-Za-z][a-zA-Z]* ?){1,4}?)(?=\s+\d|\s+[A-Z]{4,})/);
+                if (mVeicolo) {
+                    const modelloRaw = mVeicolo[2].trim();
+                    const parole = modelloRaw.split(' ');
+                    const unici = [];
+                    for (const p of parole) { if (unici.includes(p)) break; unici.push(p); }
+                    dati.veicolo = (mVeicolo[1].trim() + ' ' + unici.join(' ')).replace(/\s+/g, ' ');
+                }
+
+                // 4. DURATA CONTRATTO (primo numero nella riga corrispettivi: "48 10.000 ...")
+                const mDurata = testo.match(/DURATA[^\d]{0,30}(\d{2})\s+\d/i) || testo.match(/(24|36|48|60|72|84)\s+\d{2}\.\d{3}/);
+                if (mDurata) dati.durata = mDurata[1];
+
+                // 5. VALORE DI LISTINO VEICOLO (per calcolo provvigioni)
+                // Cerca "Valore di Listino del Veicolo ... €36.749,99" (con o senza spazi)
+                const mListino = testo.match(/Valore\s*di\s*Listino\s*del\s*Veicolo[^€\d]{0,60}[€\s]+([\d.,]{4,})/i);
+                if (mListino) {
+                    dati.valore = mListino[1].replace(/\./g, '').replace(',', '.');
+                }
+
+                onResult(dati, testo);
+            } catch (err) {
+                onError('Errore lettura PDF: ' + err.message);
+            }
+        };
+
+        // Info utenti — autenticazione gestita da Firebase Auth
+        // Email: {username}@zaramobility.it
+        const USERS = {
+            simone:  { nome: 'Simone Calzolari',  ruolo: 'Specialista',    email: 'simone@zaramobility.it'  },
+            giacomo: { nome: 'Giacomo Boasso',     ruolo: 'Subagente PT',   email: 'giacomo@zaramobility.it' },
+            massimo: { nome: 'Massimo Vallarino',  ruolo: 'Subagente',      email: 'massimo@zaramobility.it' },
+            andrea:  { nome: 'Andrea Zara',        ruolo: 'Amministratore', email: 'andrea@zaramobility.it'  }
+        };
+
+        // Utility calcolo provvigione
+        const calcolaProvvAgenzia = (valore) => {
+            const v = parseFloat(valore) || 0;
+            if (v <= 20000)  return 500;
+            if (v <= 30000)  return 750;
+            if (v <= 40000)  return 850;
+            if (v <= 50000)  return 1000;
+            if (v <= 60000)  return 1300;
+            if (v <= 70000)  return 1800;
+            if (v <= 80000)  return 2200;
+            if (v <= 90000)  return 2300;
+            if (v <= 100000) return 2500;
+            if (v <= 110000) return 2700;
+            if (v <= 120000) return 3000;
+            return 3500;
+        };
+
+        // Calcola data scadenza contratto
+        const calcolaScadenza = (dataStr, durataStr) => {
+            if (!dataStr || !durataStr) return null;
+            const d = new Date(dataStr);
+            d.setMonth(d.getMonth() + parseInt(durataStr));
+            return d;
+        };
+
+        // Giorni alla scadenza (negativo = già scaduto)
+        const giorniAllaScadenza = (dataStr, durataStr) => {
+            const scad = calcolaScadenza(dataStr, durataStr);
+            if (!scad) return null;
+            return Math.round((scad - new Date()) / (1000 * 60 * 60 * 24));
+        };
+
+        // Utility formattazione euro italiana
+        const formatEuro = (numero) => {
+            return numero.toLocaleString('it-IT', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            }) + ' €';
+        };
+
+        // Componente Login con password
+        const Login = ({ onLogin }) => {
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                const userInfo = USERS[username];
+                if (!userInfo) {
+                    setError('Username non valido');
+                    return;
+                }
+                try {
+                    await firebaseAuth.signInWithEmailAndPassword(userInfo.email, password);
+                    onLogin(username);
+                } catch(err) {
+                    if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential' || err.code === 'auth/invalid-login-credentials') {
+                        setError('Password errata');
+                    } else if (err.code === 'auth/user-not-found') {
+                        setError('Utente non trovato — contatta l\'amministratore');
+                    } else if (err.code === 'auth/too-many-requests') {
+                        setError('Troppi tentativi. Riprova tra qualche minuto');
+                    } else {
+                        setError('Errore di accesso: ' + err.message);
+                    }
+                }
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <div className="card" style={{display: 'inline-block', textAlign: 'center', padding: '24px 48px'}}>
+                            <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+Cjxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDEzMTIgNzMxIiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zOnNlcmlmPSJodHRwOi8vd3d3LnNlcmlmLmNvbS8iIHN0eWxlPSJmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6MjsiPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMS42NTQwNTEsMCwwLDEuNjU0MDUxLC04NC43MDYxNTIsNDE2LjU5NjAyNikiPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDE4Ny4wNzAyMTEsMCwwLDE4Ny4wNzAyMTEsODQ2LjI1OTcxNCwxODcpIj4KICAgICAgICA8L2c+CiAgICAgICAgPHRleHQgeD0iNDVweCIgeT0iMTg3cHgiIHN0eWxlPSJmb250LWZhbWlseTonU21vb2x0aGFuLUJvbGQnLCAnU21vb2x0aGFuJztmb250LXdlaWdodDo3MDA7Zm9udC1zaXplOjE4Ny4wN3B4O2ZpbGw6cmdiKDEwLDU4LDkzKTsiPk1PQklMSVRZPC90ZXh0PgogICAgPC9nPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMi45NjAwNDMsMCwwLDIuOTYwMDQzLC0xMzYuNzE2ODYzLC0xNjAuOTM3OTY1KSI+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMTg3LjA3MDIxMSwwLDAsMTg3LjA3MDIxMSw0OTMuOTUwMjM5LDE4NykiPgogICAgICAgIDwvZz4KICAgICAgICA8dGV4dCB4PSI0NXB4IiB5PSIxODdweCIgc3R5bGU9ImZvbnQtZmFtaWx5OidTbW9vbHRoYW4tQm9sZCcsICdTbW9vbHRoYW4nO2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTg3LjA3cHg7ZmlsbDpyZ2IoMTAsNTgsOTMpOyI+WkFSQTwvdGV4dD4KICAgIDwvZz4KICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDAuNzU2NjM2LDAsMCwxLjE3MjI0NCwtMTguNDY2MzkxLDEwNC4wODgwMzIpIj4KICAgICAgICA8cGF0aCBkPSJNMzIuMDQyLDI2MC4yNjZDMjEuODYsMjYwLjI2NiAyMS44NiwzMDUuNTQzIDMyLjA0MiwzMDUuNTQzTDE3NTAuNTgsMzA1LjU0M0MxNzYwLjc2LDMwNS41NDMgMTc2MC44LDI2Mi4wNTQgMTc1MC42MiwyNjIuMDU0IiBzdHlsZT0iZmlsbDpyZ2IoMzksMTI4LDE3OSk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICA8L2c+Cjwvc3ZnPgo=" alt="Zara Mobility" style={{width: '280px', height: 'auto', display: 'block', margin: '0 auto'}}/>
+                        </div>
+                    </div>
+
+                    <div className="login-box">
+                        <div className="card">
+                            <h2 style={{color: '#0A3A5D', marginBottom: '20px', textAlign: 'center'}}>
+                                🔐 Accedi
+                            </h2>
+                            
+                            {error && (
+                                <div className="alert alert-error" style={{marginBottom: '20px'}}>
+                                    {error}
+                                </div>
+                            )}
+                            
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label>Username</label>
+                                    <input 
+                                        type="text" 
+                                        value={username}
+                                        onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                                        placeholder="es. simone"
+                                        required
+                                        autoFocus
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Password</label>
+                                    <input 
+                                        type="password" 
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        placeholder="••••••••"
+                                        required
+                                    />
+                                </div>
+                                
+                                <button type="submit" className="btn btn-primary" style={{width: '100%', marginTop: '10px'}}>
+                                    Accedi
+                                </button>
+                            </form>
+                            
+                            <div style={{marginTop: '20px', textAlign: 'center', fontSize: '13px', color: '#999'}}>
+                                Per le credenziali di accesso contatta l'amministratore.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Simone (con override)
+
+        // ===== MODAL MODIFICA CONTRATTO =====
+        const EditModal = ({ contratto, onSave, onCancel }) => {
+            const [formData, setFormData] = React.useState({
+                data: contratto.data,
+                nome: contratto.nome,
+                cognome: contratto.cognome,
+                veicolo: contratto.veicolo,
+                valore: contratto.valore.toString(),
+                semestre: contratto.semestre
+            });
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onSave({ ...formData, valore: parseFloat(formData.valore) });
+            };
+            return (
+                <div style={{position:'fixed',top:0,left:0,right:0,bottom:0,
+                             background:'rgba(10,58,93,0.55)',display:'flex',
+                             alignItems:'center',justifyContent:'center',zIndex:1000}}>
+                    <div style={{background:'white',borderRadius:'14px',padding:'32px',
+                                 width:'92%',maxWidth:'580px',
+                                 boxShadow:'0 8px 40px rgba(10,58,93,0.25)'}}>
+                        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'22px'}}>
+                            <h3 style={{color:'#0A3A5D',margin:0,fontSize:'20px'}}>✏️ Modifica Contratto</h3>
+                            <button onClick={onCancel} style={{background:'none',border:'none',fontSize:'22px',cursor:'pointer',color:'#999'}}>✕</button>
+                        </div>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-grid">
+                                <div className="form-group">
+                                    <label>Data</label>
+                                    <input type="date" value={formData.data}
+                                           onChange={(e) => setFormData({...formData, data: e.target.value})} required/>
+                                </div>
+                                <div className="form-group">
+                                    <label>Nome</label>
+                                    <input type="text" value={formData.nome}
+                                           onChange={(e) => setFormData({...formData, nome: e.target.value})} required/>
+                                </div>
+                                <div className="form-group">
+                                    <label>Cognome</label>
+                                    <input type="text" value={formData.cognome}
+                                           onChange={(e) => setFormData({...formData, cognome: e.target.value})} required/>
+                                </div>
+                                <div className="form-group">
+                                    <label>Veicolo</label>
+                                    <input type="text" value={formData.veicolo}
+                                           onChange={(e) => setFormData({...formData, veicolo: e.target.value})} required/>
+                                </div>
+                                <div className="form-group">
+                                    <label>Valore Veicolo €</label>
+                                    <input type="number" step="0.01" value={formData.valore}
+                                           onChange={(e) => setFormData({...formData, valore: e.target.value})} required/>
+                                </div>
+                                <div className="form-group">
+                                    <label>Semestre</label>
+                                    <select value={formData.semestre}
+                                            onChange={(e) => setFormData({...formData, semestre: e.target.value})}>
+                                        <option value="1">I Semestre</option>
+                                        <option value="2">II Semestre</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style={{display:'flex',gap:'12px',marginTop:'20px'}}>
+                                <button type="submit" className="btn btn-primary">💾 Salva Modifiche</button>
+                                <button type="button" className="btn btn-secondary" onClick={onCancel}>Annulla</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const DashboardSimone = ({ user, contratti, contrattiGiacomo, contrattiMassimo, onAddContratto, onDeleteContratto, onEditContratto, onLogout }) => {
+            const [showForm, setShowForm] = useState(false);
+            const [editingContratto, setEditingContratto] = useState(null);
+            const [meseStampa, setMeseStampa] = useState(new Date().toISOString().slice(0, 7));
+            const [formData, setFormData] = useState({
+                data: new Date().toISOString().split('T')[0],
+                ragioneSociale: '',
+                nome: '',
+                cognome: '',
+                codiceFiscale: '',
+                dataNascita: '',
+                veicolo: '',
+                valore: '',
+                provvigione: 0,
+                durata: '48',
+                semestre: '1'
+            });
+            const [success, setSuccess] = useState(false);
+
+            const [pdfLoading, setPdfLoading] = useState(false);
+            const [pdfMsg, setPdfMsg] = useState('');
+
+            const handlePDFUpload = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                setPdfLoading(true);
+                setPdfMsg('');
+                await estraiDatiDaPDF(
+                    file,
+                    (dati, testo) => {
+                        setPdfLoading(false);
+                        const aggiornato = { ...formData };
+                        if (dati.ragioneSociale) aggiornato.ragioneSociale = dati.ragioneSociale;
+                        if (dati.nome) aggiornato.nome = dati.nome;
+                        if (dati.cognome) aggiornato.cognome = dati.cognome;
+                        if (dati.codiceFiscale) aggiornato.codiceFiscale = dati.codiceFiscale;
+                        if (dati.dataNascita) aggiornato.dataNascita = dati.dataNascita;
+                        if (dati.veicolo) aggiornato.veicolo = dati.veicolo;
+                        if (dati.valore) { aggiornato.valore = dati.valore; aggiornato.provvigione = calcolaProvvAgenzia(dati.valore); }
+                        if (dati.durata) aggiornato.durata = dati.durata;
+                        if (dati.data) aggiornato.data = dati.data;
+                        setFormData(aggiornato);
+                        const campiTrovati = [dati.nome&&'nome', dati.cognome&&'cognome', dati.codiceFiscale&&'C.F.', dati.veicolo&&'veicolo', dati.valore&&'canone'].filter(Boolean);
+                        setPdfMsg(campiTrovati.length > 0
+                            ? `✅ Estratti: ${campiTrovati.join(', ')}`
+                            : '⚠️ Nessun dato trovato — compila manualmente');
+                        setShowForm(true);
+                    },
+                    (err) => { setPdfLoading(false); setPdfMsg('❌ ' + err); }
+                );
+                e.target.value = '';
+            };
+
+            const userInfo = USERS[user];
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onAddContratto(user, {
+                    ...formData,
+                    id: Date.now(),
+                    valore: parseFloat(formData.valore)
+                });
+                setFormData({
+                    data: new Date().toISOString().split('T')[0],
+                    ragioneSociale: '',
+                    nome: '',
+                    cognome: '',
+                    codiceFiscale: '',
+                    dataNascita: '',
+                    veicolo: '',
+                    valore: '',
+                    provvigione: 0,
+                    durata: '48',
+                    semestre: '1'
+                });
+                setSuccess(true);
+                setTimeout(() => setSuccess(false), 3000);
+                setShowForm(false);
+            };
+
+            const handleEditSave = (newData) => {
+                onEditContratto(user, editingContratto.id, newData);
+                setEditingContratto(null);
+            };
+
+            const stampaEstrattoConto = () => {
+                const [anno, mese] = meseStampa.split('-');
+                const meseNome = new Date(anno, parseInt(mese) - 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+                
+                const contrattiFiltrati = contratti.filter(c => c.data.startsWith(meseStampa));
+                
+                if (contrattiFiltrati.length === 0) {
+                    alert('Nessun contratto nel periodo selezionato');
+                    return;
+                }
+                
+                const provvTotale = contrattiFiltrati.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.6, 0);
+                
+                const printWindow = window.open('', '', 'width=800,height=600');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Estratto Conto - ${meseNome}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 40px; }
+                            .header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid #B3272E; padding-bottom: 20px; }
+                            .header h1 { color: #0A3A5D; margin: 10px 0; }
+                            .info { margin-bottom: 30px; }
+                            .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+                            th { background: #0A3A5D; color: white; }
+                            .totale { background: #D5E8F0; font-weight: bold; font-size: 16px; }
+                            .firma { margin-top: 60px; }
+                            .firma-line { border-top: 1px solid #333; width: 200px; margin-top: 40px; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+Cjxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDEzMTIgNzMxIiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zOnNlcmlmPSJodHRwOi8vd3d3LnNlcmlmLmNvbS8iIHN0eWxlPSJmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6MjsiPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMS42NTQwNTEsMCwwLDEuNjU0MDUxLC04NC43MDYxNTIsNDE2LjU5NjAyNikiPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDE4Ny4wNzAyMTEsMCwwLDE4Ny4wNzAyMTEsODQ2LjI1OTcxNCwxODcpIj4KICAgICAgICA8L2c+CiAgICAgICAgPHRleHQgeD0iNDVweCIgeT0iMTg3cHgiIHN0eWxlPSJmb250LWZhbWlseTonU21vb2x0aGFuLUJvbGQnLCAnU21vb2x0aGFuJztmb250LXdlaWdodDo3MDA7Zm9udC1zaXplOjE4Ny4wN3B4O2ZpbGw6cmdiKDEwLDU4LDkzKTsiPk1PQklMSVRZPC90ZXh0PgogICAgPC9nPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMi45NjAwNDMsMCwwLDIuOTYwMDQzLC0xMzYuNzE2ODYzLC0xNjAuOTM3OTY1KSI+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMTg3LjA3MDIxMSwwLDAsMTg3LjA3MDIxMSw0OTMuOTUwMjM5LDE4NykiPgogICAgICAgIDwvZz4KICAgICAgICA8dGV4dCB4PSI0NXB4IiB5PSIxODdweCIgc3R5bGU9ImZvbnQtZmFtaWx5OidTbW9vbHRoYW4tQm9sZCcsICdTbW9vbHRoYW4nO2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTg3LjA3cHg7ZmlsbDpyZ2IoMTAsNTgsOTMpOyI+WkFSQTwvdGV4dD4KICAgIDwvZz4KICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDAuNzU2NjM2LDAsMCwxLjE3MjI0NCwtMTguNDY2MzkxLDEwNC4wODgwMzIpIj4KICAgICAgICA8cGF0aCBkPSJNMzIuMDQyLDI2MC4yNjZDMjEuODYsMjYwLjI2NiAyMS44NiwzMDUuNTQzIDMyLjA0MiwzMDUuNTQzTDE3NTAuNTgsMzA1LjU0M0MxNzYwLjc2LDMwNS41NDMgMTc2MC44LDI2Mi4wNTQgMTc1MC42MiwyNjIuMDU0IiBzdHlsZT0iZmlsbDpyZ2IoMzksMTI4LDE3OSk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICA8L2c+Cjwvc3ZnPgo=" alt="Zara Mobility" style="width:220px;height:auto;display:block;margin:0 auto 10px;"/>
+                            <h2>Estratto Conto Provvigioni</h2>
+                        </div>
+                        <div class="info">
+                            <div class="info-row"><strong>Collaboratore:</strong> <span>${userInfo.nome}</span></div>
+                            <div class="info-row"><strong>Periodo:</strong> <span>${meseNome}</span></div>
+                            <div class="info-row"><strong>Data stampa:</strong> <span>${new Date().toLocaleDateString('it-IT')}</span></div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Cliente</th>
+                                    <th>Veicolo</th>
+                                    <th>Val. Veicolo €</th>
+                                    <th>Provvigione 60%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${contrattiFiltrati.map(c => `
+                                    <tr>
+                                        <td>${new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                        <td>${c.nome} ${c.cognome}</td>
+                                        <td>${c.veicolo}</td>
+                                        <td>${c.valore.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                        <td>${Math.round(calcolaProvvAgenzia(c.valore) * 0.6).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                    </tr>
+                                `).join('')}
+                                <tr class="totale">
+                                    <td colspan="4" style="text-align: right;">TOTALE PROVVIGIONI:</td>
+                                    <td>${Math.round(provvTotale).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="firma">
+                            <p><strong>Il Titolare</strong></p>
+                            <div class="firma-line"></div>
+                            <p style="margin-top: 5px;">Andrea Zara</p>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            };
+
+            const totaleContratti = contratti.length;
+            const provvAgenziaTot = contratti.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore), 0);
+            const miaProvvBase = provvAgenziaTot * 0.6;
+            
+            // Calcolo volumi totali RETE per rappel
+            const volumiTotaliRete = contratti.length + contrattiGiacomo.length + contrattiMassimo.length;
+            
+            // Calcolo moltiplicatore rappel
+            let moltiplicatoreRappel = 0;
+            if (volumiTotaliRete >= 68) {
+                moltiplicatoreRappel = 1.0;
+            } else if (volumiTotaliRete >= 51) {
+                moltiplicatoreRappel = 0.75;
+            } else if (volumiTotaliRete >= 25) {
+                moltiplicatoreRappel = 0.5;
+            }
+            
+            const miaProvvConRappel = miaProvvBase * moltiplicatoreRappel;
+            
+            // Calcolo Override 10%
+            const provvGiacomoTot = contrattiGiacomo.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.5, 0);
+            const provvMassimoTot = contrattiMassimo.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.5, 0);
+            const override = (provvGiacomoTot + provvMassimoTot) * 0.1;
+            
+            const totale = miaProvvConRappel + override;
+
+            return (
+                <div className="container">
+                    {editingContratto && (
+                        <EditModal
+                            contratto={editingContratto}
+                            onSave={handleEditSave}
+                            onCancel={() => setEditingContratto(null)}
+                        />
+                    )}
+                    <div className="card">
+                        <div className="dashboard-header">
+                            <div>
+                                <div className="dashboard-title">{userInfo.nome}</div>
+                                <p style={{color: '#666', marginTop: '5px'}}>Specialista Coordinatore • 60% + Rappel x{moltiplicatoreRappel.toFixed(1)} + Override 10%</p>
+                            </div>
+                            <button onClick={onLogout} className="btn btn-secondary">Esci</button>
+                        </div>
+
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <div className="stat-label">Miei Contratti</div>
+                                <div className="stat-value">{totaleContratti}</div>
+                                <div style={{fontSize: '12px', marginTop: '5px', color: '#666'}}>Rete: {volumiTotaliRete} contratti</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-label">Provv. 60% + Rappel x{moltiplicatoreRappel.toFixed(1)}</div>
+                                <div className="stat-value">{formatEuro(Math.round(miaProvvConRappel))}</div>
+                                <div style={{fontSize: '12px', marginTop: '5px', color: '#666'}}>Base: {formatEuro(Math.round(miaProvvBase))}</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-label">Override 10%</div>
+                                <div className="stat-value" style={{color: '#006600'}}>{formatEuro(Math.round(override))}</div>
+                            </div>
+                            <div className="stat-card highlight">
+                                <div className="stat-label">TOTALE</div>
+                                <div className="stat-value">{formatEuro(Math.round(totale))}</div>
+                            </div>
+                        </div>
+
+                        <div className="filter-section no-print">
+                            <div className="form-group" style={{margin: 0, minWidth: '200px'}}>
+                                <label>Stampa Estratto Conto</label>
+                                <input 
+                                    type="month" 
+                                    value={meseStampa}
+                                    onChange={(e) => setMeseStampa(e.target.value)}
+                                />
+                            </div>
+                            <button onClick={stampaEstrattoConto} className="btn btn-primary">
+                                🖨️ Stampa
+                            </button>
+                        </div>
+
+                        {success && (
+                            <div className="alert alert-success">
+                                ✅ Contratto aggiunto con successo!
+                            </div>
+                        )}
+
+
+                        {/* Pulsante carica PDF */}
+                        <div style={{display:'flex', gap:'12px', alignItems:'center', marginBottom:'20px', flexWrap:'wrap'}}>
+                            <label style={{
+                                background: pdfLoading ? '#aaa' : '#C0272D',
+                                color:'white', borderRadius:'8px', padding:'10px 20px',
+                                cursor: pdfLoading ? 'not-allowed' : 'pointer',
+                                fontWeight:'bold', fontSize:'14px', display:'inline-flex',
+                                alignItems:'center', gap:'8px'
+                            }}>
+                                {pdfLoading ? '⏳ Lettura PDF...' : '📄 Importa da PDF'}
+                                <input
+                                    type="file" accept=".pdf"
+                                    onChange={handlePDFUpload}
+                                    disabled={pdfLoading}
+                                    style={{display:'none'}}
+                                />
+                            </label>
+                            {pdfMsg && <span style={{fontSize:'13px', color: pdfMsg.startsWith('✅') ? '#27ae60' : '#C0272D'}}>{pdfMsg}</span>}
+                        </div>
+
+
+                        {/* === AVVISI SCADENZE === */}
+                        {(() => {
+                            const oggi = new Date();
+                            const inScadenza = contratti.filter(c => {
+                                const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                return g !== null && g <= 180 && g >= -30;
+                            }).sort((a, b) => {
+                                const ga = giorniAllaScadenza(a.data, a.durata || '48');
+                                const gb = giorniAllaScadenza(b.data, b.durata || '48');
+                                return ga - gb;
+                            });
+                            if (inScadenza.length === 0) return null;
+                            return (
+                                <div style={{
+                                    background: '#fff8e1',
+                                    border: '2px solid #f39c12',
+                                    borderRadius: '10px',
+                                    padding: '16px 20px',
+                                    marginBottom: '20px'
+                                }}>
+                                    <div style={{fontWeight: 'bold', fontSize: '15px', color: '#e67e22', marginBottom: '10px'}}>
+                                        ⏰ {inScadenza.length} contratto{inScadenza.length > 1 ? 'i' : ''} in scadenza nei prossimi 6 mesi
+                                    </div>
+                                    {inScadenza.map(c => {
+                                        const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                        const scad = calcolaScadenza(c.data, c.durata || '48');
+                                        const color = g < 0 ? '#C0272D' : g <= 30 ? '#C0272D' : g <= 90 ? '#e67e22' : '#f39c12';
+                                        const label = g < 0 ? `SCADUTO ${Math.abs(g)} giorni fa` : g === 0 ? 'SCADE OGGI' : `${g} giorni`;
+                                        return (
+                                            <div key={c.id} style={{
+                                                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                                                padding: '6px 0', borderBottom: '1px solid #f0e0a0', fontSize: '14px'
+                                            }}>
+                                                <span><strong>{c.ragioneSociale || `${c.nome} ${c.cognome}`}</strong> — {c.veicolo}</span>
+                                                <span style={{color, fontWeight: 'bold', whiteSpace: 'nowrap', marginLeft: '12px'}}>
+                                                    📅 {scad ? scad.toLocaleDateString('it-IT') : '—'} ({label})
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            );
+                        })()}
+                        <button 
+                            onClick={() => { if (!showForm) { setFormData({data: new Date().toISOString().split('T')[0],ragioneSociale:'',nome:'',cognome:'',codiceFiscale:'',dataNascita:'',veicolo:'',valore:'',provvigione:0,durata:'48',semestre:'1'}); setPdfMsg(''); } setShowForm(!showForm); }} 
+                            className="btn btn-primary"
+                            style={{marginBottom: '20px'}}
+                        >
+                            {showForm ? '✕ Chiudi' : '+ Nuovo Contratto'}
+                        </button>
+
+                        {showForm && (
+                            <div className="card" style={{background: '#f9f9f9', marginBottom: '20px'}}>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '20px'}}>Inserisci Contratto</h3>
+                                <form onSubmit={handleSubmit}>
+                                    <div className="form-grid">
+                                        <div className="form-group">
+                                            <label>Data</label>
+                                            <input 
+                                                type="date" 
+                                                value={formData.data}
+                                                onChange={(e) => setFormData({...formData, data: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group" style={{gridColumn:'1/-1'}}>
+                                            <label>Ragione Sociale <small style={{color:'#888',fontWeight:'normal'}}>(solo per aziende — lascia vuoto per privati)</small></label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.ragioneSociale}
+                                                onChange={(e) => setFormData({...formData, ragioneSociale: e.target.value})}
+                                                placeholder="Es. Mario Rossi S.r.l."
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Nome</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.nome}
+                                                onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Cognome</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.cognome}
+                                                onChange={(e) => setFormData({...formData, cognome: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Codice Fiscale</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.codiceFiscale}
+                                                onChange={(e) => setFormData({...formData, codiceFiscale: e.target.value.toUpperCase()})}
+                                                placeholder="MLRGLN75S44D969C"
+                                                maxLength="16"
+                                                style={{fontFamily:'monospace', letterSpacing:'1px'}}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Data di Nascita</label>
+                                            <input 
+                                                type="date" 
+                                                value={formData.dataNascita}
+                                                onChange={(e) => setFormData({...formData, dataNascita: e.target.value})}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Veicolo</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.veicolo}
+                                                onChange={(e) => setFormData({...formData, veicolo: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Valore Veicolo €</label>
+                                            <input 
+                                                type="number" 
+                                                value={formData.valore}
+                                                onChange={(e) => setFormData({...formData, valore: e.target.value, provvigione: calcolaProvvAgenzia(e.target.value)})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Provvigione € <small style={{color:'#888',fontWeight:'normal'}}>(Modello A, IVA escl.)</small></label>
+                                            <input 
+                                                type="number" 
+                                                value={formData.valore ? Math.round(calcolaProvvAgenzia(formData.valore) * 0.6) : 0}
+                                                readOnly
+                                                style={{background:'#f0f7e6', fontWeight:'bold', color:'#27ae60', cursor:'default'}}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Semestre</label>
+                                            <select 
+                                                value={formData.semestre}
+                                                onChange={(e) => setFormData({...formData, semestre: e.target.value})}
+                                            >
+                                                <option value="1">I Semestre</option>
+                                                <option value="2">II Semestre</option>
+                                            </select>
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Durata (mesi)</label>
+                                            <select
+                                                value={formData.durata}
+                                                onChange={(e) => setFormData({...formData, durata: e.target.value})}
+                                            >
+                                                <option value="24">24 mesi</option>
+                                                <option value="36">36 mesi</option>
+                                                <option value="48">48 mesi</option>
+                                                <option value="60">60 mesi</option>
+                                                <option value="72">72 mesi</option>
+                                                <option value="84">84 mesi</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" className="btn btn-primary">Salva Contratto</button>
+                                </form>
+                            </div>
+                        )}
+
+                        <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>I Miei Contratti</h3>
+                        {contratti.length === 0 ? (
+                            <div className="empty-state">
+                                <p>Nessun contratto inserito</p>
+                            </div>
+                        ) : (
+                            <div className="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Cliente</th>
+                                            <th>Veicolo</th>
+                                            <th>Val. Veicolo €</th>
+                                            <th>Mia Provv. 60%</th>
+                                            <th>Durata</th>
+                                            <th>Scadenza</th>
+                                            <th>Sem</th>
+                                            <th className="no-print"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {contratti.map(c => (
+                                            <tr key={c.id}>
+                                                <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                <td>{c.ragioneSociale ? <span><strong>{c.ragioneSociale}</strong><br/><small>{c.nome} {c.cognome}</small></span> : `${c.nome} ${c.cognome}`}</td>
+                                                <td>{c.veicolo}</td>
+                                                <td>{formatEuro(c.valore)}</td>
+                                                <td style={{fontWeight:'bold',color:'#27ae60'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore)*0.6))}</td>
+                                                <td>{c.durata ? c.durata + ' mesi' : '48 mesi'}</td>
+                                                <td style={{
+                                                    fontWeight: 'bold',
+                                                    color: (() => {
+                                                        const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                                        if (g === null) return '#333';
+                                                        if (g < 0) return '#C0272D';
+                                                        if (g <= 30) return '#C0272D';
+                                                        if (g <= 90) return '#e67e22';
+                                                        if (g <= 180) return '#f39c12';
+                                                        return '#27ae60';
+                                                    })()
+                                                }}>
+                                                    {calcolaScadenza(c.data, c.durata || '48') ?
+                                                        calcolaScadenza(c.data, c.durata || '48').toLocaleDateString('it-IT') : '—'}
+                                                </td>
+                                                <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                <td className="no-print">
+                                                    <div style={{display:'flex',gap:'6px'}}>
+                                                        <button 
+                                                            onClick={() => setEditingContratto(c)}
+                                                            style={{background:'#0A3A5D',color:'white',border:'none',
+                                                                    borderRadius:'6px',padding:'5px 10px',cursor:'pointer',fontSize:'13px'}}
+                                                        >
+                                                            ✏️
+                                                        </button>
+                                                        <button 
+                                                            onClick={() => onDeleteContratto(user, c.id)}
+                                                            className="delete-btn"
+                                                        >
+                                                            🗑️
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard base (uguale alla versione precedente ma con controllo privacy)
+        const DashboardCollaboratore = ({ user, contratti, onAddContratto, onDeleteContratto, onEditContratto, onLogout }) => {
+            const [showForm, setShowForm] = useState(false);
+            const [editingContratto, setEditingContratto] = useState(null);
+            const [meseStampa, setMeseStampa] = useState(new Date().toISOString().slice(0, 7));
+            const [formData, setFormData] = useState({
+                data: new Date().toISOString().split('T')[0],
+                ragioneSociale: '',
+                nome: '',
+                cognome: '',
+                codiceFiscale: '',
+                dataNascita: '',
+                veicolo: '',
+                valore: '',
+                provvigione: 0,
+                durata: '48',
+                semestre: '1'
+            });
+            const [success, setSuccess] = useState(false);
+
+            const [pdfLoading, setPdfLoading] = useState(false);
+            const [pdfMsg, setPdfMsg] = useState('');
+
+            const handlePDFUpload = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                setPdfLoading(true);
+                setPdfMsg('');
+                await estraiDatiDaPDF(
+                    file,
+                    (dati, testo) => {
+                        setPdfLoading(false);
+                        const aggiornato = { ...formData };
+                        if (dati.ragioneSociale) aggiornato.ragioneSociale = dati.ragioneSociale;
+                        if (dati.nome) aggiornato.nome = dati.nome;
+                        if (dati.cognome) aggiornato.cognome = dati.cognome;
+                        if (dati.codiceFiscale) aggiornato.codiceFiscale = dati.codiceFiscale;
+                        if (dati.dataNascita) aggiornato.dataNascita = dati.dataNascita;
+                        if (dati.veicolo) aggiornato.veicolo = dati.veicolo;
+                        if (dati.valore) { aggiornato.valore = dati.valore; aggiornato.provvigione = calcolaProvvAgenzia(dati.valore); }
+                        if (dati.durata) aggiornato.durata = dati.durata;
+                        if (dati.data) aggiornato.data = dati.data;
+                        setFormData(aggiornato);
+                        const campiTrovati = [dati.nome&&'nome', dati.cognome&&'cognome', dati.codiceFiscale&&'C.F.', dati.veicolo&&'veicolo', dati.valore&&'canone'].filter(Boolean);
+                        setPdfMsg(campiTrovati.length > 0
+                            ? `✅ Estratti: ${campiTrovati.join(', ')}`
+                            : '⚠️ Nessun dato trovato — compila manualmente');
+                        setShowForm(true);
+                    },
+                    (err) => { setPdfLoading(false); setPdfMsg('❌ ' + err); }
+                );
+                e.target.value = '';
+            };
+
+            const userInfo = USERS[user];
+            const percentuale = user === 'simone' ? 0.6 : 0.5;
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onAddContratto(user, {
+                    ...formData,
+                    id: Date.now(),
+                    valore: parseFloat(formData.valore)
+                });
+                setFormData({
+                    data: new Date().toISOString().split('T')[0],
+                    ragioneSociale: '',
+                    nome: '',
+                    cognome: '',
+                    codiceFiscale: '',
+                    dataNascita: '',
+                    veicolo: '',
+                    valore: '',
+                    provvigione: 0,
+                    durata: '48',
+                    semestre: '1'
+                });
+                setSuccess(true);
+                setTimeout(() => setSuccess(false), 3000);
+                setShowForm(false);
+            };
+
+            const handleEditSave = (newData) => {
+                onEditContratto(user, editingContratto.id, newData);
+                setEditingContratto(null);
+            };
+
+            const stampaEstrattoConto = () => {
+                const [anno, mese] = meseStampa.split('-');
+                const meseNome = new Date(anno, parseInt(mese) - 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+                
+                const contrattiFiltrati = contratti.filter(c => c.data.startsWith(meseStampa));
+                
+                if (contrattiFiltrati.length === 0) {
+                    alert('Nessun contratto nel periodo selezionato');
+                    return;
+                }
+                
+                const provvTotale = contrattiFiltrati.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * percentuale, 0);
+                
+                const printWindow = window.open('', '', 'width=800,height=600');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Estratto Conto - ${meseNome}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 40px; }
+                            .header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid #B3272E; padding-bottom: 20px; }
+                            .header h1 { color: #0A3A5D; margin: 10px 0; }
+                            .info { margin-bottom: 30px; }
+                            .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+                            th { background: #0A3A5D; color: white; }
+                            .totale { background: #D5E8F0; font-weight: bold; font-size: 16px; }
+                            .firma { margin-top: 60px; }
+                            .firma-line { border-top: 1px solid #333; width: 200px; margin-top: 40px; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+Cjxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDEzMTIgNzMxIiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zOnNlcmlmPSJodHRwOi8vd3d3LnNlcmlmLmNvbS8iIHN0eWxlPSJmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6MjsiPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMS42NTQwNTEsMCwwLDEuNjU0MDUxLC04NC43MDYxNTIsNDE2LjU5NjAyNikiPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDE4Ny4wNzAyMTEsMCwwLDE4Ny4wNzAyMTEsODQ2LjI1OTcxNCwxODcpIj4KICAgICAgICA8L2c+CiAgICAgICAgPHRleHQgeD0iNDVweCIgeT0iMTg3cHgiIHN0eWxlPSJmb250LWZhbWlseTonU21vb2x0aGFuLUJvbGQnLCAnU21vb2x0aGFuJztmb250LXdlaWdodDo3MDA7Zm9udC1zaXplOjE4Ny4wN3B4O2ZpbGw6cmdiKDEwLDU4LDkzKTsiPk1PQklMSVRZPC90ZXh0PgogICAgPC9nPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMi45NjAwNDMsMCwwLDIuOTYwMDQzLC0xMzYuNzE2ODYzLC0xNjAuOTM3OTY1KSI+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMTg3LjA3MDIxMSwwLDAsMTg3LjA3MDIxMSw0OTMuOTUwMjM5LDE4NykiPgogICAgICAgIDwvZz4KICAgICAgICA8dGV4dCB4PSI0NXB4IiB5PSIxODdweCIgc3R5bGU9ImZvbnQtZmFtaWx5OidTbW9vbHRoYW4tQm9sZCcsICdTbW9vbHRoYW4nO2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTg3LjA3cHg7ZmlsbDpyZ2IoMTAsNTgsOTMpOyI+WkFSQTwvdGV4dD4KICAgIDwvZz4KICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDAuNzU2NjM2LDAsMCwxLjE3MjI0NCwtMTguNDY2MzkxLDEwNC4wODgwMzIpIj4KICAgICAgICA8cGF0aCBkPSJNMzIuMDQyLDI2MC4yNjZDMjEuODYsMjYwLjI2NiAyMS44NiwzMDUuNTQzIDMyLjA0MiwzMDUuNTQzTDE3NTAuNTgsMzA1LjU0M0MxNzYwLjc2LDMwNS41NDMgMTc2MC44LDI2Mi4wNTQgMTc1MC42MiwyNjIuMDU0IiBzdHlsZT0iZmlsbDpyZ2IoMzksMTI4LDE3OSk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICA8L2c+Cjwvc3ZnPgo=" alt="Zara Mobility" style="width:220px;height:auto;display:block;margin:0 auto 10px;"/>
+                            <h2>Estratto Conto Provvigioni</h2>
+                        </div>
+                        <div class="info">
+                            <div class="info-row"><strong>Collaboratore:</strong> <span>${userInfo.nome}</span></div>
+                            <div class="info-row"><strong>Periodo:</strong> <span>${meseNome}</span></div>
+                            <div class="info-row"><strong>Data stampa:</strong> <span>${new Date().toLocaleDateString('it-IT')}</span></div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Cliente</th>
+                                    <th>Veicolo</th>
+                                    <th>Val. Veicolo €</th>
+                                    <th>Provvigione ${percentuale === 0.6 ? '60%' : '50%'}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${contrattiFiltrati.map(c => `
+                                    <tr>
+                                        <td>${new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                        <td>${c.nome} ${c.cognome}</td>
+                                        <td>${c.veicolo}</td>
+                                        <td>${c.valore.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                        <td>${Math.round(calcolaProvvAgenzia(c.valore) * percentuale).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                    </tr>
+                                `).join('')}
+                                <tr class="totale">
+                                    <td colspan="4" style="text-align: right;">TOTALE PROVVIGIONI:</td>
+                                    <td>${Math.round(provvTotale).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="firma">
+                            <p><strong>Il Titolare</strong></p>
+                            <div class="firma-line"></div>
+                            <p style="margin-top: 5px;">Andrea Zara</p>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            };
+
+            const totaleContratti = contratti.length;
+            const miaProvv = contratti.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * percentuale, 0);
+
+            return (
+                <div className="container">
+                    {editingContratto && (
+                        <EditModal
+                            contratto={editingContratto}
+                            onSave={handleEditSave}
+                            onCancel={() => setEditingContratto(null)}
+                        />
+                    )}
+                    <div className="card">
+                        <div className="dashboard-header">
+                            <div>
+                                <div className="dashboard-title">{userInfo.nome}</div>
+                                <p style={{color: '#666', marginTop: '5px'}}>{userInfo.ruolo}</p>
+                            </div>
+                            <button onClick={onLogout} className="btn btn-secondary">Esci</button>
+                        </div>
+
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <div className="stat-label">Contratti</div>
+                                <div className="stat-value">{totaleContratti}</div>
+                            </div>
+                            <div className="stat-card highlight">
+                                <div className="stat-label">MIE PROVVIGIONI</div>
+                                <div className="stat-value">{formatEuro(Math.round(miaProvv))}</div>
+                            </div>
+                        </div>
+
+                        <div className="filter-section no-print">
+                            <div className="form-group" style={{margin: 0, minWidth: '200px'}}>
+                                <label>Stampa Estratto Conto</label>
+                                <input 
+                                    type="month" 
+                                    value={meseStampa}
+                                    onChange={(e) => setMeseStampa(e.target.value)}
+                                />
+                            </div>
+                            <button onClick={stampaEstrattoConto} className="btn btn-primary">
+                                🖨️ Stampa
+                            </button>
+                        </div>
+
+                        {success && (
+                            <div className="alert alert-success">
+                                ✅ Contratto aggiunto con successo!
+                            </div>
+                        )}
+
+
+                        {/* Pulsante carica PDF */}
+                        <div style={{display:'flex', gap:'12px', alignItems:'center', marginBottom:'20px', flexWrap:'wrap'}}>
+                            <label style={{
+                                background: pdfLoading ? '#aaa' : '#C0272D',
+                                color:'white', borderRadius:'8px', padding:'10px 20px',
+                                cursor: pdfLoading ? 'not-allowed' : 'pointer',
+                                fontWeight:'bold', fontSize:'14px', display:'inline-flex',
+                                alignItems:'center', gap:'8px'
+                            }}>
+                                {pdfLoading ? '⏳ Lettura PDF...' : '📄 Importa da PDF'}
+                                <input
+                                    type="file" accept=".pdf"
+                                    onChange={handlePDFUpload}
+                                    disabled={pdfLoading}
+                                    style={{display:'none'}}
+                                />
+                            </label>
+                            {pdfMsg && <span style={{fontSize:'13px', color: pdfMsg.startsWith('✅') ? '#27ae60' : '#C0272D'}}>{pdfMsg}</span>}
+                        </div>
+
+
+                        {/* === AVVISI SCADENZE === */}
+                        {(() => {
+                            const oggi = new Date();
+                            const inScadenza = contratti.filter(c => {
+                                const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                return g !== null && g <= 180 && g >= -30;
+                            }).sort((a, b) => {
+                                const ga = giorniAllaScadenza(a.data, a.durata || '48');
+                                const gb = giorniAllaScadenza(b.data, b.durata || '48');
+                                return ga - gb;
+                            });
+                            if (inScadenza.length === 0) return null;
+                            return (
+                                <div style={{
+                                    background: '#fff8e1',
+                                    border: '2px solid #f39c12',
+                                    borderRadius: '10px',
+                                    padding: '16px 20px',
+                                    marginBottom: '20px'
+                                }}>
+                                    <div style={{fontWeight: 'bold', fontSize: '15px', color: '#e67e22', marginBottom: '10px'}}>
+                                        ⏰ {inScadenza.length} contratto{inScadenza.length > 1 ? 'i' : ''} in scadenza nei prossimi 6 mesi
+                                    </div>
+                                    {inScadenza.map(c => {
+                                        const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                        const scad = calcolaScadenza(c.data, c.durata || '48');
+                                        const color = g < 0 ? '#C0272D' : g <= 30 ? '#C0272D' : g <= 90 ? '#e67e22' : '#f39c12';
+                                        const label = g < 0 ? `SCADUTO ${Math.abs(g)} giorni fa` : g === 0 ? 'SCADE OGGI' : `${g} giorni`;
+                                        return (
+                                            <div key={c.id} style={{
+                                                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                                                padding: '6px 0', borderBottom: '1px solid #f0e0a0', fontSize: '14px'
+                                            }}>
+                                                <span><strong>{c.ragioneSociale || `${c.nome} ${c.cognome}`}</strong> — {c.veicolo}</span>
+                                                <span style={{color, fontWeight: 'bold', whiteSpace: 'nowrap', marginLeft: '12px'}}>
+                                                    📅 {scad ? scad.toLocaleDateString('it-IT') : '—'} ({label})
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            );
+                        })()}
+                        <button 
+                            onClick={() => { if (!showForm) { setFormData({data: new Date().toISOString().split('T')[0],ragioneSociale:'',nome:'',cognome:'',codiceFiscale:'',dataNascita:'',veicolo:'',valore:'',provvigione:0,durata:'48',semestre:'1'}); setPdfMsg(''); } setShowForm(!showForm); }} 
+                            className="btn btn-primary"
+                            style={{marginBottom: '20px'}}
+                        >
+                            {showForm ? '✕ Chiudi' : '+ Nuovo Contratto'}
+                        </button>
+
+                        {showForm && (
+                            <div className="card" style={{background: '#f9f9f9', marginBottom: '20px'}}>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '20px'}}>Inserisci Contratto</h3>
+                                <form onSubmit={handleSubmit}>
+                                    <div className="form-grid">
+                                        <div className="form-group">
+                                            <label>Data</label>
+                                            <input 
+                                                type="date" 
+                                                value={formData.data}
+                                                onChange={(e) => setFormData({...formData, data: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group" style={{gridColumn:'1/-1'}}>
+                                            <label>Ragione Sociale <small style={{color:'#888',fontWeight:'normal'}}>(solo per aziende — lascia vuoto per privati)</small></label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.ragioneSociale}
+                                                onChange={(e) => setFormData({...formData, ragioneSociale: e.target.value})}
+                                                placeholder="Es. Mario Rossi S.r.l."
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Nome</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.nome}
+                                                onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Cognome</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.cognome}
+                                                onChange={(e) => setFormData({...formData, cognome: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Codice Fiscale</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.codiceFiscale}
+                                                onChange={(e) => setFormData({...formData, codiceFiscale: e.target.value.toUpperCase()})}
+                                                placeholder="MLRGLN75S44D969C"
+                                                maxLength="16"
+                                                style={{fontFamily:'monospace', letterSpacing:'1px'}}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Data di Nascita</label>
+                                            <input 
+                                                type="date" 
+                                                value={formData.dataNascita}
+                                                onChange={(e) => setFormData({...formData, dataNascita: e.target.value})}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Veicolo</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.veicolo}
+                                                onChange={(e) => setFormData({...formData, veicolo: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Valore Veicolo €</label>
+                                            <input 
+                                                type="number" 
+                                                value={formData.valore}
+                                                onChange={(e) => setFormData({...formData, valore: e.target.value, provvigione: calcolaProvvAgenzia(e.target.value)})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Provvigione € <small style={{color:'#888',fontWeight:'normal'}}>(Modello A, IVA escl.)</small></label>
+                                            <input 
+                                                type="number" 
+                                                value={formData.valore ? Math.round(calcolaProvvAgenzia(formData.valore) * percentuale) : 0}
+                                                readOnly
+                                                style={{background:'#f0f7e6', fontWeight:'bold', color:'#27ae60', cursor:'default'}}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Semestre</label>
+                                            <select 
+                                                value={formData.semestre}
+                                                onChange={(e) => setFormData({...formData, semestre: e.target.value})}
+                                            >
+                                                <option value="1">I Semestre</option>
+                                                <option value="2">II Semestre</option>
+                                            </select>
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Durata (mesi)</label>
+                                            <select
+                                                value={formData.durata}
+                                                onChange={(e) => setFormData({...formData, durata: e.target.value})}
+                                            >
+                                                <option value="24">24 mesi</option>
+                                                <option value="36">36 mesi</option>
+                                                <option value="48">48 mesi</option>
+                                                <option value="60">60 mesi</option>
+                                                <option value="72">72 mesi</option>
+                                                <option value="84">84 mesi</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" className="btn btn-primary">Salva Contratto</button>
+                                </form>
+                            </div>
+                        )}
+
+                        <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>I Miei Contratti</h3>
+                        {contratti.length === 0 ? (
+                            <div className="empty-state">
+                                <p>Nessun contratto inserito</p>
+                            </div>
+                        ) : (
+                            <div className="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Cliente</th>
+                                            <th>Veicolo</th>
+                                            <th>Val. Veicolo €</th>
+                                            <th>Mia Provv.</th>
+                                            <th>Durata</th>
+                                            <th>Scadenza</th>
+                                            <th>Sem</th>
+                                            <th className="no-print"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {contratti.map(c => (
+                                            <tr key={c.id}>
+                                                <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                <td>{c.ragioneSociale ? <span><strong>{c.ragioneSociale}</strong><br/><small>{c.nome} {c.cognome}</small></span> : `${c.nome} ${c.cognome}`}</td>
+                                                <td>{c.veicolo}</td>
+                                                <td>{formatEuro(c.valore)}</td>
+                                                <td style={{fontWeight:'bold',color:'#27ae60'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore)*percentuale))}</td>
+                                                <td>{c.durata ? c.durata + ' mesi' : '48 mesi'}</td>
+                                                <td style={{
+                                                    fontWeight: 'bold',
+                                                    color: (() => {
+                                                        const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                                        if (g === null) return '#333';
+                                                        if (g < 0) return '#C0272D';
+                                                        if (g <= 30) return '#C0272D';
+                                                        if (g <= 90) return '#e67e22';
+                                                        if (g <= 180) return '#f39c12';
+                                                        return '#27ae60';
+                                                    })()
+                                                }}>
+                                                    {calcolaScadenza(c.data, c.durata || '48') ?
+                                                        calcolaScadenza(c.data, c.durata || '48').toLocaleDateString('it-IT') : '—'}
+                                                </td>
+                                                <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                <td className="no-print">
+                                                    <div style={{display:'flex',gap:'6px'}}>
+                                                        <button 
+                                                            onClick={() => setEditingContratto(c)}
+                                                            style={{background:'#0A3A5D',color:'white',border:'none',
+                                                                    borderRadius:'6px',padding:'5px 10px',cursor:'pointer',fontSize:'13px'}}
+                                                        >
+                                                            ✏️
+                                                        </button>
+                                                        <button 
+                                                            onClick={() => onDeleteContratto(user, c.id)}
+                                                            className="delete-btn"
+                                                        >
+                                                            🗑️
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Andrea (vede tutto)
+        const DashboardAndrea = ({ contrattiSimone, contrattiGiacomo, contrattiMassimo, onLogout }) => {
+            const [activeTab, setActiveTab] = useState('riepilogo');
+
+            const totSimone = contrattiSimone.length;
+            const provvSimone = contrattiSimone.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.6, 0);
+            
+            const totGiacomo = contrattiGiacomo.length;
+            const provvGiacomo = contrattiGiacomo.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.5, 0);
+            
+            const totMassimo = contrattiMassimo.length;
+            const provvMassimo = contrattiMassimo.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.5, 0);
+            
+            const override = (provvGiacomo + provvMassimo) * 0.1;
+            const totaleSimoneConOverride = provvSimone + override;
+            
+            const totContratti = totSimone + totGiacomo + totMassimo;
+            const costoCollaboratori = totaleSimoneConOverride + provvGiacomo + provvMassimo;
+            const fatturato = totContratti * 850;
+            const margine = fatturato - costoCollaboratori;
+            const marginePerc = (margine / fatturato * 100).toFixed(1);
+
+            return (
+                <div className="container">
+                    <div className="card">
+                        <div className="dashboard-header">
+                            <div>
+                                <div className="dashboard-title">Dashboard Andrea Zara</div>
+                                <p style={{color: '#666', marginTop: '5px'}}>Vista Amministratore • Controllo Completo Rete</p>
+                            </div>
+                            <button onClick={onLogout} className="btn btn-secondary">Esci</button>
+                        </div>
+
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <div className="stat-label">Contratti Totali</div>
+                                <div className="stat-value">{totContratti}</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-label">Fatturato Rete</div>
+                                <div className="stat-value">{formatEuro(Math.round(fatturato))}</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-label">Costo Collaboratori</div>
+                                <div className="stat-value" style={{color: '#B3272E'}}>{formatEuro(Math.round(costoCollaboratori))}</div>
+                            </div>
+                            <div className="stat-card highlight">
+                                <div className="stat-label">Margine Agenzia</div>
+                                <div className="stat-value">{formatEuro(Math.round(margine))}</div>
+                                <div style={{fontSize: '14px', marginTop: '5px'}}>{marginePerc}%</div>
+                            </div>
+                        </div>
+
+                        <div className="tabs">
+                            <button 
+                                className={`tab ${activeTab === 'riepilogo' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('riepilogo')}
+                            >
+                                Riepilogo
+                            </button>
+                            <button 
+                                className={`tab ${activeTab === 'simone' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('simone')}
+                            >
+                                Simone ({totSimone})
+                            </button>
+                            <button 
+                                className={`tab ${activeTab === 'giacomo' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('giacomo')}
+                            >
+                                Giacomo ({totGiacomo})
+                            </button>
+                            <button 
+                                className={`tab ${activeTab === 'massimo' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('massimo')}
+                            >
+                                Massimo ({totMassimo})
+                            </button>
+                        </div>
+
+                        {activeTab === 'riepilogo' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '20px'}}>Riepilogo Collaboratori</h3>
+                                <div className="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Collaboratore</th>
+                                                <th>Contratti</th>
+                                                <th>Provv. Base</th>
+                                                <th>Override</th>
+                                                <th>TOTALE</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Simone Calzolari</strong></td>
+                                                <td>{totSimone}</td>
+                                                <td>{formatEuro(Math.round(provvSimone))}</td>
+                                                <td style={{color: '#006600'}}>{formatEuro(Math.round(override))}</td>
+                                                <td style={{fontWeight: 'bold', color: '#0A3A5D'}}>{formatEuro(Math.round(totaleSimoneConOverride))}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Giacomo Boasso</strong></td>
+                                                <td>{totGiacomo}</td>
+                                                <td>{formatEuro(Math.round(provvGiacomo))}</td>
+                                                <td>-</td>
+                                                <td style={{fontWeight: 'bold', color: '#0A3A5D'}}>{formatEuro(Math.round(provvGiacomo))}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Massimo Vallarino</strong></td>
+                                                <td>{totMassimo}</td>
+                                                <td>{formatEuro(Math.round(provvMassimo))}</td>
+                                                <td>-</td>
+                                                <td style={{fontWeight: 'bold', color: '#0A3A5D'}}>{formatEuro(Math.round(provvMassimo))}</td>
+                                            </tr>
+                                            <tr style={{background: '#FFF2CC', fontWeight: 'bold'}}>
+                                                <td>TOTALE</td>
+                                                <td>{totContratti}</td>
+                                                <td>{formatEuro(Math.round(provvSimone + provvGiacomo + provvMassimo))}</td>
+                                                <td style={{color: '#006600'}}>{formatEuro(Math.round(override))}</td>
+                                                <td style={{color: '#B3272E', fontSize: '18px'}}>{formatEuro(Math.round(costoCollaboratori))}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'simone' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>Contratti Simone Calzolari</h3>
+                                {contrattiSimone.length === 0 ? (
+                                    <div className="empty-state"><p>Nessun contratto</p></div>
+                                ) : (
+                                    <div className="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Data</th>
+                                                    <th>Cliente</th>
+                                                    <th>Veicolo</th>
+                                                    <th>Val. Veicolo €</th>
+                                                    <th>Provv. Agenzia</th>
+                                                    <th>Sua 60%</th>
+                                                    <th>Sem</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {contrattiSimone.map(c => (
+                                                    <tr key={c.id}>
+                                                        <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                        <td>{c.ragioneSociale ? <span><strong>{c.ragioneSociale}</strong><br/><small>{c.nome} {c.cognome}</small></span> : `${c.nome} ${c.cognome}`}</td>
+                                                        <td>{c.veicolo}</td>
+                                                        <td>{formatEuro(c.valore)}</td>
+                                                        <td>{formatEuro(calcolaProvvAgenzia(c.valore))}</td>
+                                                        <td style={{fontWeight:'bold',color:'#27ae60'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore)*0.6))}</td>
+                                                        <td>{c.durata ? c.durata + ' mesi' : '48 mesi'}</td>
+                                                <td style={{
+                                                    fontWeight: 'bold',
+                                                    color: (() => {
+                                                        const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                                        if (g === null) return '#333';
+                                                        if (g < 0) return '#C0272D';
+                                                        if (g <= 30) return '#C0272D';
+                                                        if (g <= 90) return '#e67e22';
+                                                        if (g <= 180) return '#f39c12';
+                                                        return '#27ae60';
+                                                    })()
+                                                }}>
+                                                    {calcolaScadenza(c.data, c.durata || '48') ?
+                                                        calcolaScadenza(c.data, c.durata || '48').toLocaleDateString('it-IT') : '—'}
+                                                </td>
+                                                <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTab === 'giacomo' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>Contratti Giacomo Boasso</h3>
+                                {contrattiGiacomo.length === 0 ? (
+                                    <div className="empty-state"><p>Nessun contratto</p></div>
+                                ) : (
+                                    <div className="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Data</th>
+                                                    <th>Cliente</th>
+                                                    <th>Veicolo</th>
+                                                    <th>Val. Veicolo €</th>
+                                                    <th>Provv. Agenzia</th>
+                                                    <th>Sua 50%</th>
+                                                    <th>Sem</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {contrattiGiacomo.map(c => (
+                                                    <tr key={c.id}>
+                                                        <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                        <td>{c.ragioneSociale ? <span><strong>{c.ragioneSociale}</strong><br/><small>{c.nome} {c.cognome}</small></span> : `${c.nome} ${c.cognome}`}</td>
+                                                        <td>{c.veicolo}</td>
+                                                        <td>{formatEuro(c.valore)}</td>
+                                                        <td>{formatEuro(calcolaProvvAgenzia(c.valore))}</td>
+                                                        <td style={{fontWeight: 'bold', color: '#006600'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore) * 0.5))}</td>
+                                                        <td>{c.durata ? c.durata + ' mesi' : '48 mesi'}</td>
+                                                <td style={{
+                                                    fontWeight: 'bold',
+                                                    color: (() => {
+                                                        const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                                        if (g === null) return '#333';
+                                                        if (g < 0) return '#C0272D';
+                                                        if (g <= 30) return '#C0272D';
+                                                        if (g <= 90) return '#e67e22';
+                                                        if (g <= 180) return '#f39c12';
+                                                        return '#27ae60';
+                                                    })()
+                                                }}>
+                                                    {calcolaScadenza(c.data, c.durata || '48') ?
+                                                        calcolaScadenza(c.data, c.durata || '48').toLocaleDateString('it-IT') : '—'}
+                                                </td>
+                                                <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTab === 'massimo' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>Contratti Massimo Vallarino</h3>
+                                {contrattiMassimo.length === 0 ? (
+                                    <div className="empty-state"><p>Nessun contratto</p></div>
+                                ) : (
+                                    <div className="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Data</th>
+                                                    <th>Cliente</th>
+                                                    <th>Veicolo</th>
+                                                    <th>Val. Veicolo €</th>
+                                                    <th>Provv. Agenzia</th>
+                                                    <th>Sua 50%</th>
+                                                    <th>Sem</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {contrattiMassimo.map(c => (
+                                                    <tr key={c.id}>
+                                                        <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                        <td>{c.ragioneSociale ? <span><strong>{c.ragioneSociale}</strong><br/><small>{c.nome} {c.cognome}</small></span> : `${c.nome} ${c.cognome}`}</td>
+                                                        <td>{c.veicolo}</td>
+                                                        <td>{formatEuro(c.valore)}</td>
+                                                        <td>{formatEuro(calcolaProvvAgenzia(c.valore))}</td>
+                                                        <td style={{fontWeight: 'bold', color: '#006600'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore) * 0.5))}</td>
+                                                        <td>{c.durata ? c.durata + ' mesi' : '48 mesi'}</td>
+                                                <td style={{
+                                                    fontWeight: 'bold',
+                                                    color: (() => {
+                                                        const g = giorniAllaScadenza(c.data, c.durata || '48');
+                                                        if (g === null) return '#333';
+                                                        if (g < 0) return '#C0272D';
+                                                        if (g <= 30) return '#C0272D';
+                                                        if (g <= 90) return '#e67e22';
+                                                        if (g <= 180) return '#f39c12';
+                                                        return '#27ae60';
+                                                    })()
+                                                }}>
+                                                    {calcolaScadenza(c.data, c.durata || '48') ?
+                                                        calcolaScadenza(c.data, c.durata || '48').toLocaleDateString('it-IT') : '—'}
+                                                </td>
+                                                <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+
+        // ===== HOME PAGE - Zara Mobility =====
+        const HomePage = ({ onEnter, contratti }) => {
+            const tuttiContratti = [
+                ...(contratti.simone || []),
+                ...(contratti.giacomo || []),
+                ...(contratti.massimo || [])
+            ];
+            const totale = tuttiContratti.length;
+            const obiettivo = 30;
+            const r = 85;
+            const cx = 110, cy = 110;
+            const circ = 2 * Math.PI * r;
+            const perc = Math.min(totale / obiettivo, 1);
+            const dash = perc * circ;
+            const colore = perc >= 1 ? '#27ae60' : perc >= 0.5 ? '#e67e22' : '#0A3A5D';
+
+            const mesi = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+            const oggi = new Date();
+            const annoCorrente = oggi.getFullYear().toString();
+            const meseCorrente = oggi.getMonth();
+
+            const perMese = mesi.map((_, i) => {
+                const meseStr = String(i + 1).padStart(2, '0');
+                return tuttiContratti.filter(c => c.data && c.data.startsWith(annoCorrente + '-' + meseStr)).length;
+            });
+            const maxMese = Math.max(...perMese, 1);
+
+            const mesiPassati = mesi.slice(0, meseCorrente + 1);
+            const valoriPassati = perMese.slice(0, meseCorrente + 1);
+
+            const contrattoMeseCorrente = perMese[meseCorrente];
+            const meseScorsoIdx = meseCorrente > 0 ? meseCorrente - 1 : 0;
+            const contrattoMeseScorso = meseCorrente > 0 ? perMese[meseScorsoIdx] : 0;
+
+            return (
+                <div style={{minHeight:'100vh', background:'#f4f6fa', fontFamily:'Arial, sans-serif'}}>
+                    {/* Header */}
+                    <div style={{background:'#0A3A5D', padding:'18px 32px', display:'flex', alignItems:'center', justifyContent:'space-between'}}>
+                        <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+Cjxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDEzMTIgNzMxIiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zOnNlcmlmPSJodHRwOi8vd3d3LnNlcmlmLmNvbS8iIHN0eWxlPSJmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6MjsiPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMS42NTQwNTEsMCwwLDEuNjU0MDUxLC04NC43MDYxNTIsNDE2LjU5NjAyNikiPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDE4Ny4wNzAyMTEsMCwwLDE4Ny4wNzAyMTEsODQ2LjI1OTcxNCwxODcpIj4KICAgICAgICA8L2c+CiAgICAgICAgPHRleHQgeD0iNDVweCIgeT0iMTg3cHgiIHN0eWxlPSJmb250LWZhbWlseTonU21vb2x0aGFuLUJvbGQnLCAnU21vb2x0aGFuJztmb250LXdlaWdodDo3MDA7Zm9udC1zaXplOjE4Ny4wN3B4O2ZpbGw6cmdiKDEwLDU4LDkzKTsiPk1PQklMSVRZPC90ZXh0PgogICAgPC9nPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMi45NjAwNDMsMCwwLDIuOTYwMDQzLC0xMzYuNzE2ODYzLC0xNjAuOTM3OTY1KSI+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMTg3LjA3MDIxMSwwLDAsMTg3LjA3MDIxMSw0OTMuOTUwMjM5LDE4NykiPgogICAgICAgIDwvZz4KICAgICAgICA8dGV4dCB4PSI0NXB4IiB5PSIxODdweCIgc3R5bGU9ImZvbnQtZmFtaWx5OidTbW9vbHRoYW4tQm9sZCcsICdTbW9vbHRoYW4nO2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTg3LjA3cHg7ZmlsbDpyZ2IoMTAsNTgsOTMpOyI+WkFSQTwvdGV4dD4KICAgIDwvZz4KICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDAuNzU2NjM2LDAsMCwxLjE3MjI0NCwtMTguNDY2MzkxLDEwNC4wODgwMzIpIj4KICAgICAgICA8cGF0aCBkPSJNMzIuMDQyLDI2MC4yNjZDMjEuODYsMjYwLjI2NiAyMS44NiwzMDUuNTQzIDMyLjA0MiwzMDUuNTQzTDE3NTAuNTgsMzA1LjU0M0MxNzYwLjc2LDMwNS41NDMgMTc2MC44LDI2Mi4wNTQgMTc1MC42MiwyNjIuMDU0IiBzdHlsZT0iZmlsbDpyZ2IoMzksMTI4LDE3OSk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICA8L2c+Cjwvc3ZnPgo=" alt="Zara Mobility" style={{height: "48px", width: "auto", filter: "brightness(0) invert(1)"}}/>
+                        <button
+                            onClick={onEnter}
+                            style={{background:'#C0272D', color:'white', border:'none', borderRadius:'8px',
+                                    padding:'10px 24px', fontSize:'15px', cursor:'pointer', fontWeight:'bold', letterSpacing:'1px'}}>
+                            Accedi →
+                        </button>
+                    </div>
+
+                    <div style={{maxWidth:'1000px', margin:'0 auto', padding:'32px 20px'}}>
+
+                        {/* Titolo */}
+                        <div style={{textAlign:'center', marginBottom:'32px'}}>
+                            <div style={{fontSize:'28px', fontWeight:'bold', color:'#0A3A5D'}}>Dashboard Vendite {annoCorrente}</div>
+                            <div style={{color:'#666', marginTop:'6px', fontSize:'15px'}}>Obiettivo annuale: <strong>30 contratti NLT</strong></div>
+                        </div>
+
+                        {/* Cards + Gauge */}
+                        <div style={{display:'flex', gap:'24px', flexWrap:'wrap', justifyContent:'center', marginBottom:'32px'}}>
+
+                            {/* Gauge */}
+                            <div style={{background:'white', borderRadius:'16px', padding:'28px 32px', boxShadow:'0 2px 12px rgba(0,0,0,0.08)',
+                                         display:'flex', flexDirection:'column', alignItems:'center', minWidth:'260px'}}>
+                                <div style={{fontWeight:'bold', color:'#0A3A5D', fontSize:'16px', marginBottom:'12px'}}>Avanzamento Obiettivo</div>
+                                <svg width="220" height="220" viewBox="0 0 220 220">
+                                    <circle cx={cx} cy={cy} r={r} fill="none" stroke="#e8ecf0" strokeWidth="18"/>
+                                    <circle cx={cx} cy={cy} r={r} fill="none" stroke={colore} strokeWidth="18"
+                                            strokeDasharray={dash + ' ' + circ}
+                                            strokeLinecap="round"
+                                            transform={'rotate(-90 ' + cx + ' ' + cy + ')'}/>
+                                    <text x={cx} y={cy - 12} textAnchor="middle" fontSize="42" fontWeight="bold" fill={colore}>{totale}</text>
+                                    <text x={cx} y={cy + 16} textAnchor="middle" fontSize="15" fill="#888">{'/ ' + obiettivo + ' contratti'}</text>
+                                    <text x={cx} y={cy + 38} textAnchor="middle" fontSize="14" fill={colore} fontWeight="bold">
+                                        {Math.round(perc * 100) + '%'}
+                                    </text>
+                                </svg>
+                                <div style={{marginTop:'8px', fontSize:'13px', color:'#999'}}>
+                                    {obiettivo - totale > 0 ? (obiettivo - totale) + ' contratti al traguardo' : '🎉 Obiettivo raggiunto!'}
+                                </div>
+                            </div>
+
+                            {/* Stats card */}
+                            <div style={{display:'flex', flexDirection:'column', gap:'16px', minWidth:'220px'}}>
+                                <div style={{background:'white', borderRadius:'14px', padding:'20px 28px', boxShadow:'0 2px 12px rgba(0,0,0,0.08)'}}>
+                                    <div style={{color:'#888', fontSize:'13px', marginBottom:'4px'}}>TOTALE ANNO</div>
+                                    <div style={{fontSize:'36px', fontWeight:'bold', color:'#0A3A5D'}}>{totale}</div>
+                                    <div style={{color:'#aaa', fontSize:'13px'}}>contratti stipulati</div>
+                                </div>
+                                <div style={{background:'white', borderRadius:'14px', padding:'20px 28px', boxShadow:'0 2px 12px rgba(0,0,0,0.08)'}}>
+                                    <div style={{color:'#888', fontSize:'13px', marginBottom:'4px'}}>QUESTO MESE</div>
+                                    <div style={{fontSize:'36px', fontWeight:'bold', color: contrattoMeseCorrente > 0 ? '#27ae60' : '#ccc'}}>
+                                        {contrattoMeseCorrente}
+                                    </div>
+                                    <div style={{color:'#aaa', fontSize:'13px'}}>
+                                        {meseCorrente > 0 && (
+                                            contrattoMeseCorrente > contrattoMeseScorso
+                                                ? '▲ +' + (contrattoMeseCorrente - contrattoMeseScorso) + ' vs mese scorso'
+                                                : contrattoMeseCorrente < contrattoMeseScorso
+                                                    ? '▼ -' + (contrattoMeseScorso - contrattoMeseCorrente) + ' vs mese scorso'
+                                                    : '= stabile vs mese scorso'
+                                        )}
+                                    </div>
+                                </div>
+                                <div style={{background:'white', borderRadius:'14px', padding:'20px 28px', boxShadow:'0 2px 12px rgba(0,0,0,0.08)'}}>
+                                    <div style={{color:'#888', fontSize:'13px', marginBottom:'4px'}}>MEDIA MENSILE</div>
+                                    <div style={{fontSize:'36px', fontWeight:'bold', color:'#0A3A5D'}}>
+                                        {meseCorrente > 0 ? (totale / (meseCorrente + 1)).toFixed(1) : totale}
+                                    </div>
+                                    <div style={{color:'#aaa', fontSize:'13px'}}>contratti / mese</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Grafico mensile */}
+                        <div style={{background:'white', borderRadius:'16px', padding:'28px 32px', boxShadow:'0 2px 12px rgba(0,0,0,0.08)'}}>
+                            <div style={{fontWeight:'bold', color:'#0A3A5D', fontSize:'16px', marginBottom:'20px'}}>Andamento Mensile {annoCorrente}</div>
+                            <div style={{display:'flex', alignItems:'flex-end', gap:'10px', height:'140px'}}>
+                                {mesi.map((mese, i) => {
+                                    const val = perMese[i];
+                                    const isFuture = i > meseCorrente;
+                                    const isCurrent = i === meseCorrente;
+                                    const altezza = val > 0 ? Math.max((val / maxMese) * 110, 12) : 4;
+                                    return (
+                                        <div key={mese} style={{flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'4px'}}>
+                                            <div style={{fontSize:'11px', color: val > 0 ? '#0A3A5D' : '#ccc', fontWeight:'bold'}}>
+                                                {val > 0 ? val : ''}
+                                            </div>
+                                            <div style={{
+                                                width:'100%', height: altezza + 'px',
+                                                background: isFuture ? '#f0f0f0' : isCurrent ? '#C0272D' : '#0A3A5D',
+                                                borderRadius:'4px 4px 0 0',
+                                                transition:'height 0.3s',
+                                                opacity: isFuture ? 0.4 : 1
+                                            }}/>
+                                            <div style={{fontSize:'10px', color: isCurrent ? '#C0272D' : '#888', fontWeight: isCurrent ? 'bold' : 'normal'}}>
+                                                {mese}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                            <div style={{marginTop:'12px', display:'flex', gap:'20px', fontSize:'12px', color:'#888'}}>
+                                <span>🔵 Mesi precedenti</span>
+                                <span style={{color:'#C0272D'}}>🔴 Mese corrente</span>
+                                <span>⬜ Mesi futuri</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        };
+
+        // App principale
+        const App = () => {
+            const [currentUser, setCurrentUser] = useState(null);
+            const [showHome, setShowHome] = useState(true);
+            const [authLoading, setAuthLoading] = useState(true);
+            const [contratti, setContratti] = useState({
+                simone: [],
+                giacomo: [],
+                massimo: []
+            });
+
+            // Firebase Auth — listener sessione persistente
+            useEffect(() => {
+                const unsubAuth = firebaseAuth.onAuthStateChanged(user => {
+                    if (user) {
+                        const username = user.email.split('@')[0];
+                        setCurrentUser(username);
+                    } else {
+                        setCurrentUser(null);
+                    }
+                    setAuthLoading(false);
+                });
+                return () => unsubAuth();
+            }, []);
+
+            // Firestore — ascolta i contratti in tempo reale
+            useEffect(() => {
+                if (!currentUser) {
+                    setContratti({ simone: [], giacomo: [], massimo: [] });
+                    return;
+                }
+                const unsub = firebaseDb.collection('contratti')
+                    .onSnapshot(snapshot => {
+                        const all = { simone: [], giacomo: [], massimo: [] };
+                        snapshot.forEach(doc => {
+                            const c = { id: doc.id, ...doc.data() };
+                            if (c.owner && all[c.owner] !== undefined) {
+                                all[c.owner].push(c);
+                            }
+                        });
+                        // Ordina per data decrescente
+                        Object.keys(all).forEach(k => {
+                            all[k].sort((a, b) => new Date(b.data) - new Date(a.data));
+                        });
+                        setContratti(all);
+                    }, err => {
+                        console.error('Firestore error:', err);
+                    });
+                return () => unsub();
+            }, [currentUser]);
+
+            // Salva cache scadenze in localStorage per il promemoria giornaliero
+            useEffect(() => {
+                const oggi = new Date();
+                const tutti = [
+                    ...contratti.simone.map(c => ({...c, collaboratore: 'Simone'})),
+                    ...contratti.giacomo.map(c => ({...c, collaboratore: 'Giacomo'})),
+                    ...contratti.massimo.map(c => ({...c, collaboratore: 'Massimo'}))
+                ];
+                const scadenzeProx6Mesi = tutti.filter(c => {
+                    if (!c.data) return false;
+                    const scad = new Date(c.data);
+                    scad.setMonth(scad.getMonth() + parseInt(c.durata || 48));
+                    const giorni = Math.round((scad - oggi) / (1000*60*60*24));
+                    return giorni >= -30 && giorni <= 180;
+                }).map(c => {
+                    const scad = new Date(c.data);
+                    scad.setMonth(scad.getMonth() + parseInt(c.durata || 48));
+                    const giorni = Math.round((scad - oggi) / (1000*60*60*24));
+                    return {
+                        cliente: c.ragioneSociale || (c.nome + ' ' + c.cognome),
+                        veicolo: c.veicolo,
+                        scadenza: scad.toISOString().split('T')[0],
+                        giorniRimasti: giorni,
+                        collaboratore: c.collaboratore
+                    };
+                }).sort((a,b) => a.giorniRimasti - b.giorniRimasti);
+                localStorage.setItem('zara_mobility_scadenze', JSON.stringify({
+                    aggiornato: oggi.toISOString(),
+                    scadenze: scadenzeProx6Mesi
+                }));
+            }, [contratti]);
+
+            const handleAddContratto = async (user, contratto) => {
+                try {
+                    const { id, ...rest } = contratto; // rimuovi id locale
+                    await firebaseDb.collection('contratti').add({
+                        ...rest,
+                        owner: user,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } catch(err) {
+                    console.error('Errore aggiunta contratto:', err);
+                    alert('Errore nel salvare il contratto: ' + err.message);
+                }
+            };
+
+            const handleDeleteContratto = async (user, id) => {
+                try {
+                    await firebaseDb.collection('contratti').doc(id).delete();
+                } catch(err) {
+                    console.error('Errore eliminazione:', err);
+                    alert('Errore nell\'eliminare il contratto: ' + err.message);
+                }
+            };
+
+            const handleEditContratto = async (user, id, newData) => {
+                try {
+                    await firebaseDb.collection('contratti').doc(id).update(newData);
+                } catch(err) {
+                    console.error('Errore modifica:', err);
+                    alert('Errore nel modificare il contratto: ' + err.message);
+                }
+            };
+
+            const handleLogout = async () => {
+                await firebaseAuth.signOut();
+                setCurrentUser(null);
+                setShowHome(true);
+            };
+
+            // Schermata di caricamento mentre Firebase verifica la sessione
+            if (authLoading) {
+                return (
+                    <div style={{display:'flex', alignItems:'center', justifyContent:'center',
+                                 minHeight:'100vh', background:'linear-gradient(135deg,#0A3A5D,#1a5a7d)'}}>
+                        <div style={{textAlign:'center', color:'white'}}>
+                            <div style={{fontSize:'48px', marginBottom:'16px'}}>⚡</div>
+                            <div style={{fontSize:'20px', fontWeight:'600'}}>Zara Mobility</div>
+                            <div style={{fontSize:'14px', marginTop:'8px', opacity:0.7}}>Connessione in corso...</div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (showHome) {
+                return <HomePage onEnter={() => setShowHome(false)} contratti={contratti} />;
+            }
+
+            if (!currentUser) {
+                return <Login onLogin={setCurrentUser} />;
+            }
+
+            if (currentUser === 'andrea') {
+                return (
+                    <DashboardAndrea 
+                        contrattiSimone={contratti.simone}
+                        contrattiGiacomo={contratti.giacomo}
+                        contrattiMassimo={contratti.massimo}
+                        onLogout={handleLogout}
+                    />
+                );
+            }
+
+            if (currentUser === 'simone') {
+                return (
+                    <DashboardSimone 
+                        user={currentUser}
+                        contratti={contratti.simone}
+                        contrattiGiacomo={contratti.giacomo}
+                        contrattiMassimo={contratti.massimo}
+                        onAddContratto={handleAddContratto}
+                        onDeleteContratto={handleDeleteContratto}
+                        onEditContratto={handleEditContratto}
+                        onLogout={handleLogout}
+                    />
+                );
+            }
+
+            return (
+                <DashboardCollaboratore 
+                    user={currentUser}
+                    contratti={contratti[currentUser] || []}
+                    onAddContratto={handleAddContratto}
+                    onDeleteContratto={handleDeleteContratto}
+                    onEditContratto={handleEditContratto}
+                    onLogout={handleLogout}
+                />
+            );
+        };
+
+        try {
+            const root = ReactDOM.createRoot(document.getElementById('root'));
+            root.render(<App />);
+        } catch(e) {
+            console.error('Errore avvio app:', e);
+            document.getElementById('root').innerHTML = '<div style="color:white;padding:40px;font-family:Arial">Errore: ' + e.message + '</div>';
+        }
+    </script>
+</body>
+</html>

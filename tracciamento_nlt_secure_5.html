@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracciamento Contratti NLT - Assicurazioni Zara</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0A3A5D 0%, #1a5a7d 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+        
+        .logo-subtitle {
+            font-size: 18px;
+            color: #0A3A5D;
+            margin-top: 8px;
+        }
+        
+        .divider {
+            height: 3px;
+            background: #B3272E;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #0A3A5D;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #083050;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-danger {
+            background: #B3272E;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #901f24;
+        }
+        
+        .btn-secondary {
+            background: #D5E8F0;
+            color: #0A3A5D;
+        }
+        
+        .btn-secondary:hover {
+            background: #b8d4e3;
+        }
+        
+        .login-box {
+            max-width: 400px;
+            margin: 100px auto;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-title {
+            color: #0A3A5D;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #D5E8F0 0%, #e8f4f8 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #0A3A5D;
+        }
+        
+        .stat-card.highlight {
+            background: linear-gradient(135deg, #B3272E 0%, #d43038 100%);
+            color: white;
+            border-left-color: #901f24;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card.highlight .stat-label {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0A3A5D;
+        }
+        
+        .stat-card.highlight .stat-value {
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #0A3A5D;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #D5E8F0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #0A3A5D;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: #0A3A5D;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .delete-btn {
+            background: #B3272E;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .delete-btn:hover {
+            background: #901f24;
+        }
+        
+        .alert {
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #D5E8F0;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #0A3A5D;
+            border-bottom-color: #B3272E;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .filter-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .no-print {
+            /* Nascosto in stampa */
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // CREDENZIALI (da spostare su Firebase quando vai online)
+        const USERS = {
+            simone: { password: 'simone123', nome: 'Simone Calzolari', ruolo: 'Specialista' },
+            giacomo: { password: 'giacomo123', nome: 'Giacomo Boasso', ruolo: 'Subagente PT' },
+            massimo: { password: 'massimo123', nome: 'Massimo Vallarino', ruolo: 'Subagente' },
+            andrea: { password: 'andrea123', nome: 'Andrea Zara', ruolo: 'Amministratore' }
+        };
+
+        // Utility calcolo provvigione
+        const calcolaProvvAgenzia = (valore) => {
+            if (valore <= 20000) return 500;
+            if (valore <= 30000) return 750;
+            if (valore <= 40000) return 850;
+            if (valore <= 50000) return 1000;
+            if (valore <= 60000) return 1300;
+            if (valore <= 70000) return 1800;
+            if (valore <= 80000) return 2200;
+            if (valore <= 90000) return 2300;
+            if (valore <= 100000) return 2500;
+            if (valore <= 110000) return 2700;
+            return 3000;
+        };
+
+        // Utility formattazione euro italiana
+        const formatEuro = (numero) => {
+            return numero.toLocaleString('it-IT', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            }) + ' €';
+        };
+
+        // Componente Login con password
+        const Login = ({ onLogin }) => {
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                const user = USERS[username];
+                
+                if (!user) {
+                    setError('Username non valido');
+                    return;
+                }
+                
+                if (user.password !== password) {
+                    setError('Password errata');
+                    return;
+                }
+                
+                onLogin(username);
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <div className="card" style={{display: 'inline-block', textAlign: 'center'}}>
+                            <img 
+                                src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+PCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj48c3ZnIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHZpZXdCb3g9IjAgMCA3NDI4IDMzMjgiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSIgeG1sbnM6c2VyaWY9Imh0dHA6Ly93d3cuc2VyaWYuY29tLyIgc3R5bGU9ImZpbGwtcnVsZTpldmVub2RkO2NsaXAtcnVsZTpldmVub2RkO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2UtbWl0ZXJsaW1pdDoyOyI+PGcgaWQ9IkxpdmVsbG8tMSI+PHBhdGggZD0iTTEyMDIuMzg0LDE0ODIuNzYzYzM5LjI4MywwIDcxLjUsMTIuNTcxIDk2LjY0MSwzNy43MTJjMjYuNzEyLDI2LjcxNyA0MC4wNzEsNTcuNzUgNDAuMDcxLDkzLjEwOGwwLDEyNi4xMDRsLTkyOC43MDYsMTIwNi44NDdsNzkwLjgxNCwwYzM5LjI4NywwIDcxLjUsMTIuNTcxIDk2LjY0MSwzNy43MTdjMjYuNzE3LDI2LjcxMiA0MC4wNzEsNTcuNzUgNDAuMDcxLDkzLjEwNGwwLDExNi42NzlsLTExMDcuODQ2LDBjLTM5LjI4NSwwIC03MS44OTIsLTEzLjc1IC05Ny44MjEsLTQxLjI1Yy0yNS45MjgsLTI0LjM1OCAtMzguODkyLC01NC4yMTIgLTM4Ljg5MiwtODkuNTcxbDAsLTEyNi4xMDRsOTI4LjcwNiwtMTIwNi44NDdsLTc5MS45OTMsMGMtMzkuMjg1LDAgLTcxLjg5MiwtMTMuNzUgLTk3LjgyMSwtNDEuMjVjLTI1LjkyOCwtMjQuMzU4IC0zOC44OTIsLTU0LjIxNyAtMzguODkyLC04OS41NzFsMCwtMTE2LjY3OWwxMTA5LjAyNiwwWiIgc3R5bGU9ImZpbGw6IzBhM2E1ZDtmaWxsLXJ1bGU6bm9uemVybzsiLz48cGF0aCBkPSJNMjYwMy41OTMsMTcyMC44MzNsLTI0Ny40OTUsODQ5LjczOWw1MjAuOTI0LDBsLTI0Ny40OTksLTg0OS43MzlsLTI1LjkyOSwwWm0tMzE4LjIxMiwxMDk0Ljg4bC02Ny4xNzUsMjMwLjk5OWMtMjUuMTQ2LDk4LjIxMiAtODguMzkxLDE0Ny4zMiAtMTg5Ljc0OSwxNDcuMzJsLTE0My43ODMsMGw0NTguNDU3LC0xNTc4LjA5MWMyNS4xNDYsLTk3LjQyOSA4OC4zOTYsLTE0Ni4xNDUgMTg5Ljc0OSwtMTQ2LjE0NWwxNjcuMzU4LDBjMTAxLjM1NCwwIDE2NC42MDQsNDkuMTA4IDE4OS43NDUsMTQ3LjMybDQ1OC40NjEsMTU3Ni45MTZsLTE0My43ODMsMGMtMTAxLjM1OCwwIC0xNjUsLTQ5LjUgLTE5MC45MjksLTE0OC41bC02Ny4xNzksLTIyOS44MmwtNjYxLjE3MywwWiIgc3R5bGU9ImZpbGw6IzBhM2E1ZDtmaWxsLXJ1bGU6bm9uemVybzsiLz48cGF0aCBkPSJNNDI1OS4zNjMsMjI1OS40MzZsMjc4LjE2NiwwYzI4MS4yNDksMCA0MjEuOTE1LC0xMDAuNTcxIDQyMS45MTUsLTMwMS43MTJjMCwtODAuOTI5IC0zNS4zNzUsLTE0My4zOTEgLTEwNi4wODMsLTE4Ny4zOTFjLTYyLjgzMywtMzguNSAtMTQzLjc5MSwtNTcuNzUgLTI0Mi43OTEsLTU3Ljc1bC01Ljg3NSwwYy05Ni42MjUsMCAtMTc2LDE5LjI1IC0yMzguMDgzLDU3Ljc1Yy03MS41LDQzLjIxMiAtMTA3LjI1LDEwNS42NzUgLTEwNy4yNSwxODcuMzkxbDAsMzAxLjcxMlptODgwLjQxNCw1MjQuNDU3bDE4NC45OTksNDEwLjE0MWwtMTgzLjgzMywwYy02OS45MTYsMCAtMTE5LjA0MSwtMzAuMjUgLTE0Ny4zMzMsLTkwLjc1bC0xNDIuNTgzLC0zMTkuMzkxbC03OSwtMTc1LjYwNGMtMjUuOTE3LC02OS4xNDEgLTk0LjI1LC0xMDMuNzEyIC0yMDUuMDQxLC0xMDMuNzEybC0zMDcuNjI0LDBsMCw2ODkuNDU2bC0yNzYuOTQ5LDBsMCwtMTIzNi4zMDljMCwtMTU4LjcxNiA2NiwtMjg0LjAzNyAxOTcuOTkxLC0zNzUuOTYxYzExNy4wODMsLTgxLjcxNiAyNTkuMjkxLC0xMjIuNTcgNDI2LjY2NSwtMTIyLjU3bDQuNzA4LDBjMTY4LjkxNiwwLjc4MyAzMTEuNDk5LDQyLjAzMyA0MjcuNzksMTIzLjc1YzEzMS4yMDgsOTEuOTI1IDE5Ni44MzMsMjE2Ljg1NCAxOTYuODMzLDM3NC43ODJjMCwyNDUuOTI0IC05MS41NDEsNDAzLjQ1NyAtMjc0LjYyNCw0NzIuNjAzYzI3LjUsMTcuMjgzIDcxLjEyNSwxMDAuNTcxIDEzMC44MzMsMjQ5Ljg1M2w0Ny4xNjcsMTAzLjcxMloiIHN0eWxlPSJmaWxsOiMwYTNhNWQ7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PHBhdGggZD0iTTY1NzIuNzczLDE3MjAuODMzbC0yNDcuNDk5LDg0OS43MzlsNTIwLjk1NywwbC0yNDcuNDk5LC04NDkuNzM5bC0yNS45NTgsMFptLTMxOC4yMDcsMTA5NC44OGwtNjcuMTY2LDIzMC45OTljLTI1LjEyNSw5OC4yMTIgLTg4LjM3NSwxNDcuMzIgLTE4OS43NDksMTQ3LjMybC0xNDMuNzkxLDBsNDU4LjQ1NywtMTU3OC4wOTFjMjUuMTY3LC05Ny40MjkgODguNDE2LC0xNDYuMTQ1IDE4OS43NDksLTE0Ni4xNDVsMTY3LjM3NSwwYzEwMS4zMzMsMCAxNjQuNTgzLDQ5LjEwOCAxODkuNzQ5LDE0Ny4zMmw0NTguNDU3LDE1NzYuOTE2bC0xNDMuNzkxLDBjLTEwMS4zMzMsMCAtMTY1LC00OS41IC0xOTAuOTE2LC0xNDguNWwtNjcuMTY2LC0yMjkuODJsLTY2MS4yMDYsMFoiIHN0eWxlPSJmaWxsOiMwYTNhNWQ7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PHBhdGggZD0iTTQxMC40MzIsMjQzLjg2NmwtMTEwLjU5LDM5Ny42NDVsMjMyLjc2OSwwbC0xMTAuNTkxLC0zOTcuNjQ1bC0xMS41ODcsMFptLTE0Mi4xODgsNTEyLjM2MWwtMzAuMDE3LDEwOC4wOTZjLTExLjIzNSw0NS45NTggLTM5LjQ5Nyw2OC45NDEgLTg0Ljc4Nyw2OC45NDFsLTY0LjI0OSwwbDIwNC44NTgsLTczOC40ODRjMTEuMjM1LC00NS41OTIgMzkuNDk3LC02OC4zODggODQuNzg3LC02OC4zODhsNzQuNzgzLDBjNDUuMjg3LDAgNzMuNTUsMjIuOTggODQuNzgzLDY4Ljk0bDIwNC44NjIsNzM3LjkzMmwtNjQuMjUsMGMtNDUuMjkyLDAgLTczLjcyOSwtMjMuMTY3IC04NS4zMTIsLTY5LjQ5MWwtMzAuMDIxLC0xMDcuNTQ2bC0yOTUuNDM4LDBaIiBzdHlsZT0iZmlsbDojMGEzYTVkO2ZpbGwtcnVsZTpub256ZXJvOyIvPjxwYXRoIGQ9Ik0xMDY0Ljk4NCw4NTAuNDczYzM4LjYyMSwwIDcyLjMyNSwtOS43NDYgMTAxLjExNiwtMjkuMjMzYzMyLjMsLTIxLjMyNSA0OC40NSwtNTAuNzM3IDQ4LjQ1LC04OC4yNDFjMCwtNDUuMjI1IC0yMC41NDIsLTc2LjY2MiAtNjEuNjE2LC05NC4zMDhjLTE5LjMxMiwtOC40NTggLTY4LjQ2MiwtMTguOTM3IC0xNDcuNDU4LC0zMS40MzdjLTcyLjY3NSwtMTEuNCAtMTI1LjMzNywtMjguODYyIC0xNTcuOTg3LC01Mi4zOTZjLTQ5LjE1NCwtMzQuOTI5IC03My43MjksLTg5LjcxMiAtNzMuNzI5LC0xNjQuMzUyYzAsLTc0LjYzOSAyNi44NTgsLTEzNC4wMTkgODAuNTc1LC0xNzguMTRjNDkuMTU0LC00MS4xOCAxMTAuNDE2LC02MS43NyAxODMuNzk1LC02MS43N2M4MC43NDYsMCAxNjguNTIsMTcuODMyIDI2My4zMTIsNTMuNDk3bDAsNDAuMjYxYzAsMTYuNTQ1IC01Ljk2NywzMS4wNjkgLTE3LjkwNCw0My41N2MtMTEuNTg3LDEyLjEzMyAtMjcuMDMzLDE4LjIgLTQ2LjM0NiwxOC4yYy03NS40ODMsLTI0LjYzNCAtMTQxLjgzNywtMzYuOTUyIC0xOTkuMDYyLC0zNi45NTJjLTM3LjkyMSwwIC03MC4wNDEsMTAuMTExIC05Ni4zNzUsMzAuMzM0Yy0yOS40OTIsMjIuNDI4IC00NC4yMzcsNTIuNzYyIC00NC4yMzcsOTFjMCw0MC4wNzcgMjAuNTM3LDY3LjgzNSA2MS42MTYsODMuMjgxYzE0LjM5Niw1LjUxMiA2NC40MjUsMTQuODg3IDE1MC4wODcsMjguMTI1YzcxLjk3NSwxMS40IDEyNC44MTIsMzAuMTUgMTU4LjUxNiw1Ni4yNTRjNDcuMDQ2LDM2LjAzMyA3MC41NjYsOTEuOTIxIDcwLjU2NiwxNjcuNjYybDAsNi42MjFjLTEuNDA0LDc0LjI3MSAtMzAuMTkyLDEzMy4yODMgLTg2LjM2NiwxNzcuMDM3Yy01MC45MDQsMzkuNzA4IC0xMTMuMjI1LDU5LjU2MiAtMTg2Ljk1NCw1OS41NjJjLTgwLjc1LDAgLTE2OC41MiwtMTcuODMzIC0yNjMuMzEyLC01My40OTZsMCwtNDAuMjYyYzAsLTE2LjU0NiA1Ljk2NywtMzEuMDcxIDE3LjkwNCwtNDMuNTcxYzExLjU4NywtMTIuMTMzIDI3LjAzMywtMTguMiA0Ni4zNDYsLTE4LjJjNzUuNDgzLDI0LjYzMyAxNDEuODM3LDM2Ljk1NCAxOTkuMDYyLDM2Ljk1NFoiIHN0eWxlPSJmaWxsOiMwYTNhNWQ7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PHBhdGggZD0iTTE2NzguNTA4LDg1MC40NzNjMzguNjIxLDAgNzIuMzI1LC05Ljc0NiAxMDEuMTEyLC0yOS4yMzNjMzIuMywtMjEuMzI1IDQ4LjQ1LC01MC43MzcgNDguNDUsLTg4LjI0MWMwLC00NS4yMjUgLTIwLjUzNywtNzYuNjYyIC02MS42MTYsLTk0LjMwOGMtMTkuMzA4LC04LjQ1OCAtNjguNDU4LC0xOC45MzcgLTE0Ny40NTQsLTMxLjQzN2MtNzIuNjc1LC0xMS40IC0xMjUuMzM3LC0yOC44NjIgLTE1Ny45ODcsLTUyLjM5NmMtNDkuMTU0LC0zNC45MjkgLTczLjcyOSwtODkuNzEyIC03My43MjksLTE2NC4zNTJjMCwtNzQuNjM5IDI2Ljg1OCwtMTM0LjAxOSA4MC41NzUsLTE3OC4xNGM0OS4xNSwtNDEuMTggMTEwLjQxNiwtNjEuNzcgMTgzLjc5MSwtNjEuNzdjODAuNzUsMCAxNjguNTIsMTcuODMyIDI2My4zMTYsNTMuNDk3bDAsNDAuMjYxYzAsMTYuNTQ1IC01Ljk3MSwzMS4wNjkgLTE3LjkwOCw0My41N2MtMTEuNTgzLDEyLjEzMyAtMjcuMDMzLDE4LjIgLTQ2LjM0MiwxOC4yYy03NS40ODMsLTI0LjYzNCAtMTQxLjgzNywtMzYuOTUyIC0xOTkuMDY2LC0zNi45NTJjLTM3LjkxNywwIC03MC4wNDEsMTAuMTExIC05Ni4zNzEsMzAuMzM0Yy0yOS40OTIsMjIuNDI4IC00NC4yMzcsNTIuNzYyIC00NC4yMzcsOTFjMCw0MC4wNzcgMjAuNTM3LDY3LjgzNSA2MS42MTYsODMuMjgxYzE0LjM5Miw1LjUxMiA2NC40MjEsMTQuODg3IDE1MC4wODcsMjguMTI1YzcxLjk3MSwxMS40IDEyNC44MTIsMzAuMTUgMTU4LjUxNiw1Ni4yNTRjNDcuMDQ2LDM2LjAzMyA3MC41NjYsOTEuOTIxIDcwLjU2NiwxNjcuNjYybDAsNi42MjFjLTEuNDA0LDc0LjI3MSAtMzAuMTkyLDEzMy4yODMgLTg2LjM2NiwxNzcuMDM3Yy01MC45MDgsMzkuNzA4IC0xMTMuMjI1LDU5LjU2MiAtMTg2Ljk1NCw1OS41NjJjLTgwLjc1LDAgLTE2OC41MiwtMTcuODMzIC0yNjMuMzEyLC01My40OTZsMCwtNDAuMjYyYzAsLTE2LjU0NiA1Ljk2NywtMzEuMDcxIDE3LjkwNCwtNDMuNTcxYzExLjU4MywtMTIuMTMzIDI3LjAzMywtMTguMiA0Ni4zNDIsLTE4LjJjNzUuNDgzLDI0LjYzMyAxNDEuODQxLDM2Ljk1NCAxOTkuMDY2LDM2Ljk1NFoiIHN0eWxlPSJmaWxsOiMwYTNhNWQ7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PHBhdGggZD0iTTIwMzcuMTQsMjIwLjYzOGMwLC0xNS44MSA1Ljc5NiwtMjkuNzgyIDE3LjM3OSwtNDEuOTE1YzExLjIzNywtMTEuNzY2IDI1LjI3OSwtMTcuNjQ5IDQyLjEzMywtMTcuNjQ5bDY0LjI0NiwwbDAsNzQxLjc5YzAsMTUuODEyIC01Ljc5MiwyOS43ODMgLTE3LjM3OSw0MS45MTdjLTExLjIzMywxMS43NjcgLTI1LjI3NSwxNy42NSAtNDIuMTI5LDE3LjY1bC02NC4yNSwwbDAsLTc0MS43OTNaIiBzdHlsZT0iZmlsbDojMGEzYTVkO2ZpbGwtcnVsZTpub256ZXJvOyIvPjxwYXRoIGQ9Ik0yMjU2LjIxOSw0NTYuNjg3YzAsLTk1LjIyOCAyOC45NjcsLTE3MC40MTggODYuODk2LC0yMjUuNTY5YzU2LjUyNSwtNTMuNjgxIDEzMS42NTQsLTgwLjUyMiAyMjUuMzk1LC04MC41MjJjODAuNzUsMCAxNjguNTIsMTcuODMyIDI2My4zMTYsNTMuNDk3bDAsNDAuMjYxYzAsMTYuNTQ1IC01Ljk3MSwzMC44ODUgLTE3LjkwOCw0My4wMThjLTExLjkzNywxMi41MDEgLTI3LjU1OCwxOC43NTIgLTQ2Ljg2NywxOC43NTJjLTc1LjQ4NywtMjQuNjM0IC0xNDEuNjY2LC0zNi45NTIgLTE5OC41NDEsLTM2Ljk1MmMtNTYuMTc1LDAgLTEwMS4xMTIsMTUuOTk0IC0xMzQuODE2LDQ3Ljk4MmMtMzUuODEyLDMzLjgyNyAtNTMuNzE3LDgwLjMzOCAtNTMuNzE3LDEzOS41MzNsMCwyMDYuMjdjMCw1OS41NjIgMTcuOTA0LDEwNi4wNzUgNTMuNzE3LDEzOS41MzNjMzMuNzA0LDMxLjk4NyA3OC42NDEsNDcuOTgzIDEzNC44MTYsNDcuOTgzYzU2Ljg3NSwwIDEyMy4wNTQsLTEyLjMyMSAxOTguNTQxLC0zNi45NTRjMTkuMzA4LDAgMzQuOTI5LDYuMjUgNDYuODY3LDE4Ljc1NGMxMS45MzcsMTIuMTMzIDE3LjkwOCwyNi40NzEgMTcuOTA4LDQzLjAxN2wwLDQwLjI2MmMtOTQuNzk2LDM1LjY2MiAtMTgyLjU2Niw1My40OTYgLTI2My4zMTYsNTMuNDk2Yy05My43NDEsMCAtMTY4Ljg3LC0yNi44NDIgLTIyNS4zOTUsLTgwLjUyMWMtNTcuOTI5LC01NC43ODMgLTg2Ljg5NiwtMTI5Ljk3NSAtODYuODk2LC0yMjUuNTdsMCwtMjA2LjI3WiIgc3R5bGU9ImZpbGw6IzBhM2E1ZDtmaWxsLXJ1bGU6bm9uemVybzsiLz48cGF0aCBkPSJNMzQ1Ni45MzIsNzM1Ljc1N2MwLDczLjkwNCAtMjkuMzE3LDEzMi4zNjIgLTg3Ljk0NiwxNzUuMzgzYy01MS45NjIsMzguMjM3IC0xMTUuNjgzLDU3LjU0MiAtMTkxLjE2Niw1Ny45MDhjLTc1LjgzNywwIC0xNDAuMDgzLC0xOS4xMjEgLTE5Mi43NDksLTU3LjM1OGMtNTguOTc5LC00My4wMTcgLTg4LjQ3MSwtMTAxLjY2MiAtODguNDcxLC0xNzUuOTMzbDAsLTU3NC42ODNsMTIzLjc1OCwtMGwwLDU3NC42ODNjMCwzOC4yMzcgMTUuOTc1LDY3LjQ2NiA0Ny45MjEsODcuNjkxYzI3LjczNywxOC4wMTcgNjMuMTk2LDI3LjAyNSAxMDYuMzc5LDI3LjAyNWwyLjYzMywwYzQ0LjIzNywwIDgwLjQsLTkuMDA4IDEwOC40ODcsLTI3LjAyNWMzMS41OTYsLTIwLjU5MiA0Ny4zOTYsLTQ5LjgyMSA0Ny4zOTYsLTg3LjY5MWwwLC01NzQuNjgzbDEyMy43NTgsLTBsMCw1NzQuNjgzWiIgc3R5bGU9ImZpbGw6IzBhM2E1ZDtmaWxsLXJ1bGU6bm9uemVybzsiLz48cGF0aCBkPSJNMzY4Ny41OTQsNTI1LjA3OGwxMjQuMjg3LDBjMTI1LjY4NywwIDE4OC41MzMsLTQ3LjA2NyAxODguNTMzLC0xNDEuMTljMCwtMzcuODcxIC0xNS44LC02Ny4xMDEgLTQ3LjQsLTg3LjY5MWMtMjguMDg3LC0xOC4wMTYgLTY0LjI0NiwtMjcuMDI1IC0xMDguNDgzLC0yNy4wMjVsLTIuNjMzLDBjLTQzLjE4MywwIC03OC42NDYsOS4wMDggLTEwNi4zNzksMjcuMDI1Yy0zMS45NSwyMC4yMjIgLTQ3LjkyNSw0OS40NTMgLTQ3LjkyNSw4Ny42OTFsMCwxNDEuMTlabTM5My4zOTEsMjQ1LjQyNGw4Mi42NzEsMTkxLjkyOWwtODIuMTQxLDBjLTMxLjI0NiwwIC01My4xOTIsLTE0LjE1OCAtNjUuODI5LC00Mi40NjdsLTYzLjcyMSwtMTQ5LjQ2MmwtMzUuMjg3LC04Mi4xNzljLTExLjU4MywtMzIuMzU0IC00Mi4xMjksLTQ4LjUzMyAtOTEuNjMzLC00OC41MzNsLTEzNy40NSwwbDAsMzIyLjY0MWwtMTIzLjc1OCwwbDAsLTU3OC41NDNjMCwtNzQuMjcxIDI5LjQ5MiwtMTMyLjkxNiA4OC40NzUsLTE3NS45MzVjNTIuMzEyLC0zOC4yMzggMTE1Ljg1OCwtNTcuMzU4IDE5MC42NDEsLTU3LjM1OGwyLjEwNCwwYzc1LjQ4MywwLjM2OCAxMzkuMjA4LDE5LjY3MSAxOTEuMTY2LDU3LjkwOWM1OC42MzMsNDMuMDE4IDg3Ljk0NiwxMDEuNDc5IDg3Ljk0NiwxNzUuMzgzYzAsMTE1LjA4MiAtNDAuOSwxODguODAzIC0xMjIuNzA0LDIyMS4xNTdjMTIuMjg3LDguMDkyIDMxLjc3NSw0Ny4wNjIgNTguNDU4LDExNi45MjVsMjEuMDYyLDQ4LjUzM1oiIHN0eWxlPSJmaWxsOiMwYTNhNWQ7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PHBhdGggZD0iTTQ0OTcuMDI5LDI3My4wMzNsLTExMC41ODMsMzk3LjY0NWwyMzIuNzQ5LDBsLTExMC41ODMsLTM5Ny42NDVsLTExLjU4MywwWm0tMTQyLjIwOCw1MTIuMzYxbC0zMCwxMDguMDk2Yy0xMS4yNSw0NS45NTggLTM5LjUsNjguOTQxIC04NC43OTEsNjguOTQxbC02NC4yNSwwbDIwNC44NzQsLTczOC40ODRjMTEuMjA4LC00NS41OTIgMzkuNSwtNjguMzg4IDg0Ljc1LC02OC4zODhsNzQuNzkxLDBjNDUuMjkyLDAgNzMuNTgzLDIyLjk4IDg0Ljc5MSw2OC45NGwyMDQuODc0LDczNy45MzJsLTY0LjI1LDBjLTQ1LjI5MiwwIC03My43NSwtMjMuMTY3IC04NS4zMzMsLTY5LjQ5MWwtMzAsLTEwNy41NDZsLTI5NS40NTgsMFoiIHN0eWxlPSJmaWxsOiMwYTNhNWQ7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PHBhdGggZD0iTTUzNTguNTY4LDE2MS42MjZjMTcuNTgzLDAgMzEuOTU4LDUuODgzIDQzLjIwOCwxNy42NDljMTEuOTE3LDEyLjUwMSAxNy45MTcsMjcuMDI0IDE3LjkxNyw0My41N2wwLDU5LjAxMmwtNDE0Ljk5OSw1NjQuNzU0bDM1My4zNzQsMGMxNy41NDIsMCAzMS45NTgsNS44ODMgNDMuMTY3LDE3LjY1YzExLjk1OCwxMi41IDE3LjkxNywyNy4wMjUgMTcuOTE3LDQzLjU3MWwwLDU0LjZsLTQ5NS4wNCwwYy0xNy41NDIsMCAtMzIuMTI1LC02LjQzNyAtNDMuNzA4LC0xOS4zMDRjLTExLjU4MywtMTEuNCAtMTcuMzc1LC0yNS4zNzEgLTE3LjM3NSwtNDEuOTE3bDAsLTU5LjAxMmw0MTQuOTk5LC01NjQuNzUzbC0zNTMuOTE2LDBjLTE3LjU0MiwwIC0zMi4xMjUsLTYuNDM1IC00My43MDgsLTE5LjMwM2MtMTEuNTgzLC0xMS4zOTggLTE3LjM3NSwtMjUuMzcgLTE3LjM3NSwtNDEuOTE1bDAsLTU0LjZsNDk1LjU0LDBaIiBzdHlsZT0iZmlsbDojMGEzYTVkO2ZpbGwtcnVsZTpub256ZXJvOyIvPjxwYXRoIGQ9Ik01NDg0Ljk4NSwyMjAuNjM4YzAsLTE1LjgxIDUuNzkyLC0yOS43ODIgMTcuMzc1LC00MS45MTVjMTEuMjUsLTExLjc2NiAyNS4yOTIsLTE3LjY0OSA0Mi4xMjUsLTE3LjY0OWw2NC4yNSwwbDAsNzQxLjc5YzAsMTUuODEyIC01Ljc5MiwyOS43ODMgLTE3LjM3NSw0MS45MTdjLTExLjI1LDExLjc2NyAtMjUuMjkyLDE3LjY1IC00Mi4xMjUsMTcuNjVsLTY0LjI1LDBsMCwtNzQxLjc5M1oiIHN0eWxlPSJmaWxsOiMwYTNhNWQ7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PHBhdGggZD0iTTYzMjguMTA3LDY2Mi45NTdjMCw5NS41OTYgLTI4Ljk1OCwxNzAuNzg3IC04Ni44NzUsMjI1LjU3Yy01Ni41NDIsNTMuNjc5IC0xMzEuNjY2LDgwLjUyMSAtMjI1LjQxNiw4MC41MjFjLTkzLjM3NSwwIC0xNjguMzMzLC0yNi44NDIgLTIyNC44NzQsLTgwLjUyMWMtNTcuOTE3LC01NC43ODMgLTg2Ljg3NSwtMTI5Ljk3NSAtODYuODc1LC0yMjUuNTdsMCwtMjA2LjI3YzAsLTk1LjIyOCAyOC45NTgsLTE3MC40MTggODYuODc1LC0yMjUuNTY5YzU2LjU0MiwtNTMuNjgxIDEzMS41LC04MC41MjIgMjI0Ljg3NCwtODAuNTIyYzkzLjc1LDAgMTY4Ljg3NSwyNi44NDEgMjI1LjQxNiw4MC41MjJjNTcuOTE3LDU1LjE1MiA4Ni44NzUsMTMwLjM0MiA4Ni44NzUsMjI1LjU2OWwwLDIwNi4yN1ptLTMxMi4yOTEsLTM5My43ODVjLTU1LjgzMywwIC0xMDAuNTgzLDE1Ljk5NCAtMTM0LjI5MSw0Ny45ODJjLTM1Ljc5MiwzMy44MjcgLTUzLjcwOCw4MC4zMzggLTUzLjcwOCwxMzkuNTMzbDAsMjA2LjI3YzAsNTkuNTYyIDE3LjkxNywxMDYuMDc1IDUzLjcwOCwxMzkuNTMzYzMzLjcwOCwzMS45ODcgNzguNDU4LDQ3Ljk4MyAxMzQuMjkxLDQ3Ljk4M2M1Ni4xNjcsMCAxMDEuMTI1LC0xNS45OTYgMTM0LjgzMywtNDcuOTgzYzM1Ljc5MiwtMzMuNDU4IDUzLjcwOCwtNzkuOTcxIDUzLjcwOCwtMTM5LjUzM2wwLC0yMDYuMjdjMCwtNTkuMTk1IC0xNy45MTcsLTEwNS43MDYgLTUzLjcwOCwtMTM5LjUzM2MtMzMuNzA4LC0zMS45ODggLTc4LjY2NiwtNDcuOTgyIC0xMzQuODMzLC00Ny45ODJaIiBzdHlsZT0iZmlsbDojMGEzYTVkO2ZpbGwtcnVsZTpub256ZXJvOyIvPjxwYXRoIGQ9Ik02NDQ0LjQ4MiwyMTguOTg0YzAsLTE2LjU0NSA2LC0zMS4wNjkgMTcuOTE3LC00My41N2MxMS41ODMsLTEyLjEzMyAyNi4xNjcsLTE4LjIgNDMuNzA4LC0xOC4ybDEwOC41LDBsMzMwLjE2Niw2NDUuODI2bDAsLTY0NS44MjZsMTIzLjc5MSwwbDAsNzQzLjQ0N2MwLDE2LjU0NiAtNiwzMS4wNjcgLTE3LjkxNyw0My41NzFjLTExLjU4MywxMi4xMzMgLTI2LjE2NywxOC4yIC00My43MDgsMTguMmwtMTA4LjUsMGwtMzMwLjIwNywtNjQ1LjgyOWwwLDU4NC4wNThjMCwxNi41NDYgLTUuOTU4LDMxLjA2NyAtMTcuODc1LDQzLjU3MWMtMTEuNTgzLDEyLjEzMyAtMjYuMzMzLDE4LjIgLTQ0LjI1LDE4LjJsLTYxLjYyNSwwbDAsLTc0My40NDhaIiBzdHlsZT0iZmlsbDojMGEzYTVkO2ZpbGwtcnVsZTpub256ZXJvOyIvPjxwYXRoIGQ9Ik03MTkzLjg5NiwyMjAuNjM4YzAsLTE1LjgxIDUuNzkyLC0yOS43ODIgMTcuMzc1LC00MS45MTVjMTEuMjA4LC0xMS43NjYgMjUuMjUsLTE3LjY0OSA0Mi4xMjUsLTE3LjY0OWw2NC4yNSwwbDAsNzQxLjc5YzAsMTUuODEyIC01Ljc5MiwyOS43ODMgLTE3LjM3NSw0MS45MTdjLTExLjI1LDExLjc2NyAtMjUuMjkyLDE3LjY1IC00Mi4xMjUsMTcuNjVsLTY0LjI1LDBsMCwtNzQxLjc5M1oiIHN0eWxlPSJmaWxsOiMwYTNhNWQ7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PHBhdGggZD0iTTExNi44NzgsMTA5Mi43NzZjLTQyLjQ3MiwwIC00Mi40NzIsMTg4LjY1NCAwLDE4OC42NTRsNzE2OC44MTQsMGM0Mi40NjUsMCA0Mi42MzIsLTE4MS4yMDQgMC4xNjcsLTE4MS4yMDQiIHN0eWxlPSJmaWxsOiNiMzI3MmU7ZmlsbC1ydWxlOm5vbnplcm87Ii8+PC9nPjwvc3ZnPg==" 
+                                alt="Assicurazioni Zara" 
+                                style={{width: '300px', height: 'auto', display: 'block', margin: '0 auto 15px'}}
+                            />
+                            <div className="divider"></div>
+                            <div className="logo-subtitle">Sistema Tracciamento Contratti NLT</div>
+                        </div>
+                    </div>
+
+                    <div className="login-box">
+                        <div className="card">
+                            <h2 style={{color: '#0A3A5D', marginBottom: '20px', textAlign: 'center'}}>
+                                🔐 Accedi
+                            </h2>
+                            
+                            {error && (
+                                <div className="alert alert-error" style={{marginBottom: '20px'}}>
+                                    {error}
+                                </div>
+                            )}
+                            
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label>Username</label>
+                                    <input 
+                                        type="text" 
+                                        value={username}
+                                        onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                                        placeholder="es. simone"
+                                        required
+                                        autoFocus
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Password</label>
+                                    <input 
+                                        type="password" 
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        placeholder="••••••••"
+                                        required
+                                    />
+                                </div>
+                                
+                                <button type="submit" className="btn btn-primary" style={{width: '100%', marginTop: '10px'}}>
+                                    Accedi
+                                </button>
+                            </form>
+                            
+                            <div style={{marginTop: '30px', padding: '15px', background: '#f9f9f9', borderRadius: '6px', fontSize: '13px'}}>
+                                <strong>Credenziali test:</strong><br/>
+                                Username: simone | Password: simone123<br/>
+                                Username: giacomo | Password: giacomo123<br/>
+                                Username: massimo | Password: massimo123<br/>
+                                Username: andrea | Password: andrea123
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Simone (con override)
+        const DashboardSimone = ({ user, contratti, contrattiGiacomo, contrattiMassimo, onAddContratto, onDeleteContratto, onLogout }) => {
+            const [showForm, setShowForm] = useState(false);
+            const [meseStampa, setMeseStampa] = useState(new Date().toISOString().slice(0, 7));
+            const [formData, setFormData] = useState({
+                data: new Date().toISOString().split('T')[0],
+                nome: '',
+                cognome: '',
+                veicolo: '',
+                valore: '',
+                semestre: '1'
+            });
+            const [success, setSuccess] = useState(false);
+
+            const userInfo = USERS[user];
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onAddContratto(user, {
+                    ...formData,
+                    id: Date.now(),
+                    valore: parseFloat(formData.valore)
+                });
+                setFormData({
+                    data: new Date().toISOString().split('T')[0],
+                    nome: '',
+                    cognome: '',
+                    veicolo: '',
+                    valore: '',
+                    semestre: '1'
+                });
+                setSuccess(true);
+                setTimeout(() => setSuccess(false), 3000);
+                setShowForm(false);
+            };
+
+            const stampaEstrattoConto = () => {
+                const [anno, mese] = meseStampa.split('-');
+                const meseNome = new Date(anno, parseInt(mese) - 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+                
+                const contrattiFiltrati = contratti.filter(c => c.data.startsWith(meseStampa));
+                
+                if (contrattiFiltrati.length === 0) {
+                    alert('Nessun contratto nel periodo selezionato');
+                    return;
+                }
+                
+                const provvTotale = contrattiFiltrati.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.6, 0);
+                
+                const printWindow = window.open('', '', 'width=800,height=600');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Estratto Conto - ${meseNome}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 40px; }
+                            .header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid #B3272E; padding-bottom: 20px; }
+                            .header h1 { color: #0A3A5D; margin: 10px 0; }
+                            .info { margin-bottom: 30px; }
+                            .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+                            th { background: #0A3A5D; color: white; }
+                            .totale { background: #D5E8F0; font-weight: bold; font-size: 16px; }
+                            .firma { margin-top: 60px; }
+                            .firma-line { border-top: 1px solid #333; width: 200px; margin-top: 40px; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <h1>ASSICURAZIONI ZARA</h1>
+                            <h2>Estratto Conto Provvigioni</h2>
+                        </div>
+                        <div class="info">
+                            <div class="info-row"><strong>Collaboratore:</strong> <span>${userInfo.nome}</span></div>
+                            <div class="info-row"><strong>Periodo:</strong> <span>${meseNome}</span></div>
+                            <div class="info-row"><strong>Data stampa:</strong> <span>${new Date().toLocaleDateString('it-IT')}</span></div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Cliente</th>
+                                    <th>Veicolo</th>
+                                    <th>Valore</th>
+                                    <th>Provvigione 60%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${contrattiFiltrati.map(c => `
+                                    <tr>
+                                        <td>${new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                        <td>${c.nome} ${c.cognome}</td>
+                                        <td>${c.veicolo}</td>
+                                        <td>${c.valore.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                        <td>${Math.round(calcolaProvvAgenzia(c.valore) * 0.6).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                    </tr>
+                                `).join('')}
+                                <tr class="totale">
+                                    <td colspan="4" style="text-align: right;">TOTALE PROVVIGIONI:</td>
+                                    <td>${Math.round(provvTotale).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="firma">
+                            <p><strong>Il Titolare</strong></p>
+                            <div class="firma-line"></div>
+                            <p style="margin-top: 5px;">Andrea Zara</p>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            };
+
+            const totaleContratti = contratti.length;
+            const provvAgenziaTot = contratti.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore), 0);
+            const miaProvvBase = provvAgenziaTot * 0.6;
+            
+            // Calcolo volumi totali RETE per rappel
+            const volumiTotaliRete = contratti.length + contrattiGiacomo.length + contrattiMassimo.length;
+            
+            // Calcolo moltiplicatore rappel
+            let moltiplicatoreRappel = 0;
+            if (volumiTotaliRete >= 68) {
+                moltiplicatoreRappel = 1.0;
+            } else if (volumiTotaliRete >= 51) {
+                moltiplicatoreRappel = 0.75;
+            } else if (volumiTotaliRete >= 25) {
+                moltiplicatoreRappel = 0.5;
+            }
+            
+            const miaProvvConRappel = miaProvvBase * moltiplicatoreRappel;
+            
+            // Calcolo Override 10%
+            const provvGiacomoTot = contrattiGiacomo.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.5, 0);
+            const provvMassimoTot = contrattiMassimo.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.5, 0);
+            const override = (provvGiacomoTot + provvMassimoTot) * 0.1;
+            
+            const totale = miaProvvConRappel + override;
+
+            return (
+                <div className="container">
+                    <div className="card">
+                        <div className="dashboard-header">
+                            <div>
+                                <div className="dashboard-title">{userInfo.nome}</div>
+                                <p style={{color: '#666', marginTop: '5px'}}>Specialista Coordinatore • 60% + Rappel x{moltiplicatoreRappel.toFixed(1)} + Override 10%</p>
+                            </div>
+                            <button onClick={onLogout} className="btn btn-secondary">Esci</button>
+                        </div>
+
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <div className="stat-label">Miei Contratti</div>
+                                <div className="stat-value">{totaleContratti}</div>
+                                <div style={{fontSize: '12px', marginTop: '5px', color: '#666'}}>Rete: {volumiTotaliRete} contratti</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-label">Provv. 60% + Rappel x{moltiplicatoreRappel.toFixed(1)}</div>
+                                <div className="stat-value">{formatEuro(Math.round(miaProvvConRappel))}</div>
+                                <div style={{fontSize: '12px', marginTop: '5px', color: '#666'}}>Base: {formatEuro(Math.round(miaProvvBase))}</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-label">Override 10%</div>
+                                <div className="stat-value" style={{color: '#006600'}}>{formatEuro(Math.round(override))}</div>
+                            </div>
+                            <div className="stat-card highlight">
+                                <div className="stat-label">TOTALE</div>
+                                <div className="stat-value">{formatEuro(Math.round(totale))}</div>
+                            </div>
+                        </div>
+
+                        <div className="filter-section no-print">
+                            <div className="form-group" style={{margin: 0, minWidth: '200px'}}>
+                                <label>Stampa Estratto Conto</label>
+                                <input 
+                                    type="month" 
+                                    value={meseStampa}
+                                    onChange={(e) => setMeseStampa(e.target.value)}
+                                />
+                            </div>
+                            <button onClick={stampaEstrattoConto} className="btn btn-primary">
+                                🖨️ Stampa
+                            </button>
+                        </div>
+
+                        {success && (
+                            <div className="alert alert-success">
+                                ✅ Contratto aggiunto con successo!
+                            </div>
+                        )}
+
+                        <button 
+                            onClick={() => setShowForm(!showForm)} 
+                            className="btn btn-primary"
+                            style={{marginBottom: '20px'}}
+                        >
+                            {showForm ? '✕ Chiudi' : '+ Nuovo Contratto'}
+                        </button>
+
+                        {showForm && (
+                            <div className="card" style={{background: '#f9f9f9', marginBottom: '20px'}}>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '20px'}}>Inserisci Contratto</h3>
+                                <form onSubmit={handleSubmit}>
+                                    <div className="form-grid">
+                                        <div className="form-group">
+                                            <label>Data</label>
+                                            <input 
+                                                type="date" 
+                                                value={formData.data}
+                                                onChange={(e) => setFormData({...formData, data: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Nome</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.nome}
+                                                onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Cognome</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.cognome}
+                                                onChange={(e) => setFormData({...formData, cognome: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Veicolo</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.veicolo}
+                                                onChange={(e) => setFormData({...formData, veicolo: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Valore €</label>
+                                            <input 
+                                                type="number" 
+                                                value={formData.valore}
+                                                onChange={(e) => setFormData({...formData, valore: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Semestre</label>
+                                            <select 
+                                                value={formData.semestre}
+                                                onChange={(e) => setFormData({...formData, semestre: e.target.value})}
+                                            >
+                                                <option value="1">I Semestre</option>
+                                                <option value="2">II Semestre</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" className="btn btn-primary">Salva Contratto</button>
+                                </form>
+                            </div>
+                        )}
+
+                        <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>I Miei Contratti</h3>
+                        {contratti.length === 0 ? (
+                            <div className="empty-state">
+                                <p>Nessun contratto inserito</p>
+                            </div>
+                        ) : (
+                            <div className="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Cliente</th>
+                                            <th>Veicolo</th>
+                                            <th>Valore</th>
+                                            <th>Mia Provv. 60%</th>
+                                            <th>Sem</th>
+                                            <th className="no-print"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {contratti.map(c => (
+                                            <tr key={c.id}>
+                                                <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                <td>{c.nome} {c.cognome}</td>
+                                                <td>{c.veicolo}</td>
+                                                <td>{formatEuro(c.valore)}</td>
+                                                <td style={{fontWeight: 'bold'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore) * 0.6))}</td>
+                                                <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                <td className="no-print">
+                                                    <button 
+                                                        onClick={() => onDeleteContratto(user, c.id)}
+                                                        className="delete-btn"
+                                                    >
+                                                        Elimina
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard base (uguale alla versione precedente ma con controllo privacy)
+        const DashboardCollaboratore = ({ user, contratti, onAddContratto, onDeleteContratto, onLogout }) => {
+            const [showForm, setShowForm] = useState(false);
+            const [meseStampa, setMeseStampa] = useState(new Date().toISOString().slice(0, 7));
+            const [formData, setFormData] = useState({
+                data: new Date().toISOString().split('T')[0],
+                nome: '',
+                cognome: '',
+                veicolo: '',
+                valore: '',
+                semestre: '1'
+            });
+            const [success, setSuccess] = useState(false);
+
+            const userInfo = USERS[user];
+            const percentuale = user === 'simone' ? 0.6 : 0.5;
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onAddContratto(user, {
+                    ...formData,
+                    id: Date.now(),
+                    valore: parseFloat(formData.valore)
+                });
+                setFormData({
+                    data: new Date().toISOString().split('T')[0],
+                    nome: '',
+                    cognome: '',
+                    veicolo: '',
+                    valore: '',
+                    semestre: '1'
+                });
+                setSuccess(true);
+                setTimeout(() => setSuccess(false), 3000);
+                setShowForm(false);
+            };
+
+            const stampaEstrattoConto = () => {
+                const [anno, mese] = meseStampa.split('-');
+                const meseNome = new Date(anno, parseInt(mese) - 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+                
+                const contrattiFiltrati = contratti.filter(c => c.data.startsWith(meseStampa));
+                
+                if (contrattiFiltrati.length === 0) {
+                    alert('Nessun contratto nel periodo selezionato');
+                    return;
+                }
+                
+                const provvTotale = contrattiFiltrati.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * percentuale, 0);
+                
+                const printWindow = window.open('', '', 'width=800,height=600');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Estratto Conto - ${meseNome}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 40px; }
+                            .header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid #B3272E; padding-bottom: 20px; }
+                            .header h1 { color: #0A3A5D; margin: 10px 0; }
+                            .info { margin-bottom: 30px; }
+                            .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+                            th { background: #0A3A5D; color: white; }
+                            .totale { background: #D5E8F0; font-weight: bold; font-size: 16px; }
+                            .firma { margin-top: 60px; }
+                            .firma-line { border-top: 1px solid #333; width: 200px; margin-top: 40px; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <h1>ASSICURAZIONI ZARA</h1>
+                            <h2>Estratto Conto Provvigioni</h2>
+                        </div>
+                        <div class="info">
+                            <div class="info-row"><strong>Collaboratore:</strong> <span>${userInfo.nome}</span></div>
+                            <div class="info-row"><strong>Periodo:</strong> <span>${meseNome}</span></div>
+                            <div class="info-row"><strong>Data stampa:</strong> <span>${new Date().toLocaleDateString('it-IT')}</span></div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Cliente</th>
+                                    <th>Veicolo</th>
+                                    <th>Valore</th>
+                                    <th>Provvigione ${percentuale === 0.6 ? '60%' : '50%'}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${contrattiFiltrati.map(c => `
+                                    <tr>
+                                        <td>${new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                        <td>${c.nome} ${c.cognome}</td>
+                                        <td>${c.veicolo}</td>
+                                        <td>${c.valore.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                        <td>${Math.round(calcolaProvvAgenzia(c.valore) * percentuale).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                    </tr>
+                                `).join('')}
+                                <tr class="totale">
+                                    <td colspan="4" style="text-align: right;">TOTALE PROVVIGIONI:</td>
+                                    <td>${Math.round(provvTotale).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="firma">
+                            <p><strong>Il Titolare</strong></p>
+                            <div class="firma-line"></div>
+                            <p style="margin-top: 5px;">Andrea Zara</p>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            };
+
+            const totaleContratti = contratti.length;
+            const miaProvv = contratti.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * percentuale, 0);
+
+            return (
+                <div className="container">
+                    <div className="card">
+                        <div className="dashboard-header">
+                            <div>
+                                <div className="dashboard-title">{userInfo.nome}</div>
+                                <p style={{color: '#666', marginTop: '5px'}}>{userInfo.ruolo}</p>
+                            </div>
+                            <button onClick={onLogout} className="btn btn-secondary">Esci</button>
+                        </div>
+
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <div className="stat-label">Contratti</div>
+                                <div className="stat-value">{totaleContratti}</div>
+                            </div>
+                            <div className="stat-card highlight">
+                                <div className="stat-label">MIE PROVVIGIONI</div>
+                                <div className="stat-value">{formatEuro(Math.round(miaProvv))}</div>
+                            </div>
+                        </div>
+
+                        <div className="filter-section no-print">
+                            <div className="form-group" style={{margin: 0, minWidth: '200px'}}>
+                                <label>Stampa Estratto Conto</label>
+                                <input 
+                                    type="month" 
+                                    value={meseStampa}
+                                    onChange={(e) => setMeseStampa(e.target.value)}
+                                />
+                            </div>
+                            <button onClick={stampaEstrattoConto} className="btn btn-primary">
+                                🖨️ Stampa
+                            </button>
+                        </div>
+
+                        {success && (
+                            <div className="alert alert-success">
+                                ✅ Contratto aggiunto con successo!
+                            </div>
+                        )}
+
+                        <button 
+                            onClick={() => setShowForm(!showForm)} 
+                            className="btn btn-primary"
+                            style={{marginBottom: '20px'}}
+                        >
+                            {showForm ? '✕ Chiudi' : '+ Nuovo Contratto'}
+                        </button>
+
+                        {showForm && (
+                            <div className="card" style={{background: '#f9f9f9', marginBottom: '20px'}}>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '20px'}}>Inserisci Contratto</h3>
+                                <form onSubmit={handleSubmit}>
+                                    <div className="form-grid">
+                                        <div className="form-group">
+                                            <label>Data</label>
+                                            <input 
+                                                type="date" 
+                                                value={formData.data}
+                                                onChange={(e) => setFormData({...formData, data: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Nome</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.nome}
+                                                onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Cognome</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.cognome}
+                                                onChange={(e) => setFormData({...formData, cognome: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Veicolo</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.veicolo}
+                                                onChange={(e) => setFormData({...formData, veicolo: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Valore €</label>
+                                            <input 
+                                                type="number" 
+                                                value={formData.valore}
+                                                onChange={(e) => setFormData({...formData, valore: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Semestre</label>
+                                            <select 
+                                                value={formData.semestre}
+                                                onChange={(e) => setFormData({...formData, semestre: e.target.value})}
+                                            >
+                                                <option value="1">I Semestre</option>
+                                                <option value="2">II Semestre</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" className="btn btn-primary">Salva Contratto</button>
+                                </form>
+                            </div>
+                        )}
+
+                        <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>I Miei Contratti</h3>
+                        {contratti.length === 0 ? (
+                            <div className="empty-state">
+                                <p>Nessun contratto inserito</p>
+                            </div>
+                        ) : (
+                            <div className="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Cliente</th>
+                                            <th>Veicolo</th>
+                                            <th>Valore</th>
+                                            <th>Mia Provv.</th>
+                                            <th>Sem</th>
+                                            <th className="no-print"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {contratti.map(c => (
+                                            <tr key={c.id}>
+                                                <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                <td>{c.nome} {c.cognome}</td>
+                                                <td>{c.veicolo}</td>
+                                                <td>{formatEuro(c.valore)}</td>
+                                                <td style={{fontWeight: 'bold', color: '#006600'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore) * percentuale))}</td>
+                                                <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                <td className="no-print">
+                                                    <button 
+                                                        onClick={() => onDeleteContratto(user, c.id)}
+                                                        className="delete-btn"
+                                                    >
+                                                        Elimina
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Andrea (vede tutto)
+        const DashboardAndrea = ({ contrattiSimone, contrattiGiacomo, contrattiMassimo, onLogout }) => {
+            const [activeTab, setActiveTab] = useState('riepilogo');
+
+            const totSimone = contrattiSimone.length;
+            const provvSimone = contrattiSimone.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.6, 0);
+            
+            const totGiacomo = contrattiGiacomo.length;
+            const provvGiacomo = contrattiGiacomo.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.5, 0);
+            
+            const totMassimo = contrattiMassimo.length;
+            const provvMassimo = contrattiMassimo.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.5, 0);
+            
+            const override = (provvGiacomo + provvMassimo) * 0.1;
+            const totaleSimoneConOverride = provvSimone + override;
+            
+            const totContratti = totSimone + totGiacomo + totMassimo;
+            const costoCollaboratori = totaleSimoneConOverride + provvGiacomo + provvMassimo;
+            const fatturato = totContratti * 850;
+            const margine = fatturato - costoCollaboratori;
+            const marginePerc = (margine / fatturato * 100).toFixed(1);
+
+            return (
+                <div className="container">
+                    <div className="card">
+                        <div className="dashboard-header">
+                            <div>
+                                <div className="dashboard-title">Dashboard Andrea Zara</div>
+                                <p style={{color: '#666', marginTop: '5px'}}>Vista Amministratore • Controllo Completo Rete</p>
+                            </div>
+                            <button onClick={onLogout} className="btn btn-secondary">Esci</button>
+                        </div>
+
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <div className="stat-label">Contratti Totali</div>
+                                <div className="stat-value">{totContratti}</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-label">Fatturato Rete</div>
+                                <div className="stat-value">{formatEuro(Math.round(fatturato))}</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-label">Costo Collaboratori</div>
+                                <div className="stat-value" style={{color: '#B3272E'}}>{formatEuro(Math.round(costoCollaboratori))}</div>
+                            </div>
+                            <div className="stat-card highlight">
+                                <div className="stat-label">Margine Agenzia</div>
+                                <div className="stat-value">{formatEuro(Math.round(margine))}</div>
+                                <div style={{fontSize: '14px', marginTop: '5px'}}>{marginePerc}%</div>
+                            </div>
+                        </div>
+
+                        <div className="tabs">
+                            <button 
+                                className={`tab ${activeTab === 'riepilogo' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('riepilogo')}
+                            >
+                                Riepilogo
+                            </button>
+                            <button 
+                                className={`tab ${activeTab === 'simone' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('simone')}
+                            >
+                                Simone ({totSimone})
+                            </button>
+                            <button 
+                                className={`tab ${activeTab === 'giacomo' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('giacomo')}
+                            >
+                                Giacomo ({totGiacomo})
+                            </button>
+                            <button 
+                                className={`tab ${activeTab === 'massimo' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('massimo')}
+                            >
+                                Massimo ({totMassimo})
+                            </button>
+                        </div>
+
+                        {activeTab === 'riepilogo' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '20px'}}>Riepilogo Collaboratori</h3>
+                                <div className="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Collaboratore</th>
+                                                <th>Contratti</th>
+                                                <th>Provv. Base</th>
+                                                <th>Override</th>
+                                                <th>TOTALE</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Simone Calzolari</strong></td>
+                                                <td>{totSimone}</td>
+                                                <td>{formatEuro(Math.round(provvSimone))}</td>
+                                                <td style={{color: '#006600'}}>{formatEuro(Math.round(override))}</td>
+                                                <td style={{fontWeight: 'bold', color: '#0A3A5D'}}>{formatEuro(Math.round(totaleSimoneConOverride))}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Giacomo Boasso</strong></td>
+                                                <td>{totGiacomo}</td>
+                                                <td>{formatEuro(Math.round(provvGiacomo))}</td>
+                                                <td>-</td>
+                                                <td style={{fontWeight: 'bold', color: '#0A3A5D'}}>{formatEuro(Math.round(provvGiacomo))}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Massimo Vallarino</strong></td>
+                                                <td>{totMassimo}</td>
+                                                <td>{formatEuro(Math.round(provvMassimo))}</td>
+                                                <td>-</td>
+                                                <td style={{fontWeight: 'bold', color: '#0A3A5D'}}>{formatEuro(Math.round(provvMassimo))}</td>
+                                            </tr>
+                                            <tr style={{background: '#FFF2CC', fontWeight: 'bold'}}>
+                                                <td>TOTALE</td>
+                                                <td>{totContratti}</td>
+                                                <td>{formatEuro(Math.round(provvSimone + provvGiacomo + provvMassimo))}</td>
+                                                <td style={{color: '#006600'}}>{formatEuro(Math.round(override))}</td>
+                                                <td style={{color: '#B3272E', fontSize: '18px'}}>{formatEuro(Math.round(costoCollaboratori))}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'simone' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>Contratti Simone Calzolari</h3>
+                                {contrattiSimone.length === 0 ? (
+                                    <div className="empty-state"><p>Nessun contratto</p></div>
+                                ) : (
+                                    <div className="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Data</th>
+                                                    <th>Cliente</th>
+                                                    <th>Veicolo</th>
+                                                    <th>Valore</th>
+                                                    <th>Provv. Agenzia</th>
+                                                    <th>Sua 60%</th>
+                                                    <th>Sem</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {contrattiSimone.map(c => (
+                                                    <tr key={c.id}>
+                                                        <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                        <td>{c.nome} {c.cognome}</td>
+                                                        <td>{c.veicolo}</td>
+                                                        <td>{formatEuro(c.valore)}</td>
+                                                        <td>{formatEuro(calcolaProvvAgenzia(c.valore))}</td>
+                                                        <td style={{fontWeight: 'bold'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore) * 0.6))}</td>
+                                                        <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTab === 'giacomo' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>Contratti Giacomo Boasso</h3>
+                                {contrattiGiacomo.length === 0 ? (
+                                    <div className="empty-state"><p>Nessun contratto</p></div>
+                                ) : (
+                                    <div className="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Data</th>
+                                                    <th>Cliente</th>
+                                                    <th>Veicolo</th>
+                                                    <th>Valore</th>
+                                                    <th>Provv. Agenzia</th>
+                                                    <th>Sua 50%</th>
+                                                    <th>Sem</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {contrattiGiacomo.map(c => (
+                                                    <tr key={c.id}>
+                                                        <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                        <td>{c.nome} {c.cognome}</td>
+                                                        <td>{c.veicolo}</td>
+                                                        <td>{formatEuro(c.valore)}</td>
+                                                        <td>{formatEuro(calcolaProvvAgenzia(c.valore))}</td>
+                                                        <td style={{fontWeight: 'bold', color: '#006600'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore) * 0.5))}</td>
+                                                        <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTab === 'massimo' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '15px'}}>Contratti Massimo Vallarino</h3>
+                                {contrattiMassimo.length === 0 ? (
+                                    <div className="empty-state"><p>Nessun contratto</p></div>
+                                ) : (
+                                    <div className="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Data</th>
+                                                    <th>Cliente</th>
+                                                    <th>Veicolo</th>
+                                                    <th>Valore</th>
+                                                    <th>Provv. Agenzia</th>
+                                                    <th>Sua 50%</th>
+                                                    <th>Sem</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {contrattiMassimo.map(c => (
+                                                    <tr key={c.id}>
+                                                        <td>{new Date(c.data).toLocaleDateString('it-IT')}</td>
+                                                        <td>{c.nome} {c.cognome}</td>
+                                                        <td>{c.veicolo}</td>
+                                                        <td>{formatEuro(c.valore)}</td>
+                                                        <td>{formatEuro(calcolaProvvAgenzia(c.valore))}</td>
+                                                        <td style={{fontWeight: 'bold', color: '#006600'}}>{formatEuro(Math.round(calcolaProvvAgenzia(c.valore) * 0.5))}</td>
+                                                        <td>{c.semestre === '1' ? 'I' : 'II'}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // App principale
+        const App = () => {
+            const [currentUser, setCurrentUser] = useState(null);
+            const [contratti, setContratti] = useState({
+                simone: [],
+                giacomo: [],
+                massimo: []
+            });
+
+            useEffect(() => {
+                const saved = localStorage.getItem('contratti_nlt_secure');
+                if (saved) {
+                    setContratti(JSON.parse(saved));
+                }
+            }, []);
+
+            useEffect(() => {
+                localStorage.setItem('contratti_nlt_secure', JSON.stringify(contratti));
+            }, [contratti]);
+
+            const handleAddContratto = (user, contratto) => {
+                setContratti(prev => ({
+                    ...prev,
+                    [user]: [...prev[user], contratto]
+                }));
+            };
+
+            const handleDeleteContratto = (user, id) => {
+                setContratti(prev => ({
+                    ...prev,
+                    [user]: prev[user].filter(c => c.id !== id)
+                }));
+            };
+
+            const handleLogout = () => {
+                setCurrentUser(null);
+            };
+
+            if (!currentUser) {
+                return <Login onLogin={setCurrentUser} />;
+            }
+
+            if (currentUser === 'andrea') {
+                return (
+                    <DashboardAndrea 
+                        contrattiSimone={contratti.simone}
+                        contrattiGiacomo={contratti.giacomo}
+                        contrattiMassimo={contratti.massimo}
+                        onLogout={handleLogout}
+                    />
+                );
+            }
+
+            if (currentUser === 'simone') {
+                return (
+                    <DashboardSimone 
+                        user={currentUser}
+                        contratti={contratti.simone}
+                        contrattiGiacomo={contratti.giacomo}
+                        contrattiMassimo={contratti.massimo}
+                        onAddContratto={handleAddContratto}
+                        onDeleteContratto={handleDeleteContratto}
+                        onLogout={handleLogout}
+                    />
+                );
+            }
+
+            return (
+                <DashboardCollaboratore 
+                    user={currentUser}
+                    contratti={contratti[currentUser]}
+                    onAddContratto={handleAddContratto}
+                    onDeleteContratto={handleDeleteContratto}
+                    onLogout={handleLogout}
+                />
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
