@@ -1633,8 +1633,82 @@
         };
 
         // Dashboard Andrea (vede tutto)
-        const DashboardAndrea = ({ contrattiSimone, contrattiGiacomo, contrattiMassimo, onLogout }) => {
+        const DashboardAndrea = ({ contrattiSimone, contrattiGiacomo, contrattiMassimo, onAddContratto, onLogout }) => {
             const [activeTab, setActiveTab] = useState('riepilogo');
+            const [showForm, setShowForm] = useState(false);
+            const [formData, setFormData] = useState({
+                data: new Date().toISOString().split('T')[0],
+                ownerSelezionato: 'simone',
+                ragioneSociale: '',
+                nome: '',
+                cognome: '',
+                codiceFiscale: '',
+                dataNascita: '',
+                veicolo: '',
+                valore: '',
+                durata: '48',
+                semestre: '1'
+            });
+            const [success, setSuccess] = useState(false);
+            const [pdfLoading, setPdfLoading] = useState(false);
+            const [pdfMsg, setPdfMsg] = useState('');
+
+            const handlePDFUpload = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                setPdfLoading(true);
+                setPdfMsg('');
+                await estraiDatiDaPDF(
+                    file,
+                    (dati) => {
+                        setPdfLoading(false);
+                        const aggiornato = { ...formData };
+                        if (dati.ragioneSociale) aggiornato.ragioneSociale = dati.ragioneSociale;
+                        if (dati.nome) aggiornato.nome = dati.nome;
+                        if (dati.cognome) aggiornato.cognome = dati.cognome;
+                        if (dati.codiceFiscale) aggiornato.codiceFiscale = dati.codiceFiscale;
+                        if (dati.dataNascita) aggiornato.dataNascita = dati.dataNascita;
+                        if (dati.veicolo) aggiornato.veicolo = dati.veicolo;
+                        if (dati.valore) { aggiornato.valore = dati.valore; }
+                        if (dati.durata) aggiornato.durata = dati.durata;
+                        if (dati.data) aggiornato.data = dati.data;
+                        setFormData(aggiornato);
+                        const campiTrovati = [dati.nome&&'nome', dati.cognome&&'cognome', dati.codiceFiscale&&'C.F.', dati.veicolo&&'veicolo', dati.valore&&'canone'].filter(Boolean);
+                        setPdfMsg(campiTrovati.length > 0
+                            ? `✅ Estratti: ${campiTrovati.join(', ')}`
+                            : '⚠️ Nessun dato trovato — compila manualmente');
+                        setShowForm(true);
+                    },
+                    (err) => { setPdfLoading(false); setPdfMsg('❌ ' + err); }
+                );
+                e.target.value = '';
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                const { ownerSelezionato, ...rest } = formData;
+                onAddContratto(ownerSelezionato, {
+                    ...rest,
+                    id: Date.now(),
+                    valore: parseFloat(rest.valore)
+                });
+                setFormData({
+                    data: new Date().toISOString().split('T')[0],
+                    ownerSelezionato: formData.ownerSelezionato,
+                    ragioneSociale: '',
+                    nome: '',
+                    cognome: '',
+                    codiceFiscale: '',
+                    dataNascita: '',
+                    veicolo: '',
+                    valore: '',
+                    durata: '48',
+                    semestre: '1'
+                });
+                setSuccess(true);
+                setTimeout(() => setSuccess(false), 3000);
+                setShowForm(false);
+            };
 
             const totSimone = contrattiSimone.length;
             const provvSimone = contrattiSimone.reduce((sum, c) => sum + calcolaProvvAgenzia(c.valore) * 0.6, 0);
@@ -1704,11 +1778,18 @@
                             >
                                 Giacomo ({totGiacomo})
                             </button>
-                            <button 
+                            <button
                                 className={`tab ${activeTab === 'massimo' ? 'active' : ''}`}
                                 onClick={() => setActiveTab('massimo')}
                             >
                                 Massimo ({totMassimo})
+                            </button>
+                            <button
+                                className={`tab ${activeTab === 'inserisci' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('inserisci')}
+                                style={{background: activeTab === 'inserisci' ? '#B3272E' : '', color: activeTab === 'inserisci' ? 'white' : ''}}
+                            >
+                                + Inserisci Contratto
                             </button>
                         </div>
 
@@ -1864,6 +1945,172 @@
                                                 ))}
                                             </tbody>
                                         </table>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTab === 'inserisci' && (
+                            <div>
+                                <h3 style={{color: '#0A3A5D', marginBottom: '20px'}}>Inserisci Nuovo Contratto</h3>
+
+                                {success && (
+                                    <div className="alert alert-success">
+                                        ✅ Contratto aggiunto con successo!
+                                    </div>
+                                )}
+
+                                <div style={{display:'flex', gap:'12px', alignItems:'center', marginBottom:'20px', flexWrap:'wrap'}}>
+                                    <label style={{
+                                        background: pdfLoading ? '#aaa' : '#C0272D',
+                                        color:'white', borderRadius:'8px', padding:'10px 20px',
+                                        cursor: pdfLoading ? 'not-allowed' : 'pointer',
+                                        fontWeight:'bold', fontSize:'14px', display:'inline-flex',
+                                        alignItems:'center', gap:'8px'
+                                    }}>
+                                        {pdfLoading ? '⏳ Lettura PDF...' : '📄 Importa da PDF'}
+                                        <input
+                                            type="file" accept=".pdf"
+                                            onChange={handlePDFUpload}
+                                            disabled={pdfLoading}
+                                            style={{display:'none'}}
+                                        />
+                                    </label>
+                                    {pdfMsg && <span style={{fontSize:'13px', color: pdfMsg.startsWith('✅') ? '#27ae60' : '#C0272D'}}>{pdfMsg}</span>}
+                                </div>
+
+                                <button
+                                    onClick={() => { if (!showForm) { setFormData({data: new Date().toISOString().split('T')[0], ownerSelezionato: 'simone', ragioneSociale:'', nome:'', cognome:'', codiceFiscale:'', dataNascita:'', veicolo:'', valore:'', durata:'48', semestre:'1'}); setPdfMsg(''); } setShowForm(!showForm); }}
+                                    className="btn btn-primary"
+                                    style={{marginBottom: '20px'}}
+                                >
+                                    {showForm ? '✕ Chiudi' : '+ Nuovo Contratto'}
+                                </button>
+
+                                {showForm && (
+                                    <div className="card" style={{background: '#f9f9f9', marginBottom: '20px'}}>
+                                        <form onSubmit={handleSubmit}>
+                                            <div className="form-grid">
+                                                <div className="form-group">
+                                                    <label>Collaboratore</label>
+                                                    <select
+                                                        value={formData.ownerSelezionato}
+                                                        onChange={(e) => setFormData({...formData, ownerSelezionato: e.target.value})}
+                                                    >
+                                                        <option value="simone">Simone Calzolari</option>
+                                                        <option value="giacomo">Giacomo Boasso</option>
+                                                        <option value="massimo">Massimo Vallarino</option>
+                                                    </select>
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Data</label>
+                                                    <input
+                                                        type="date"
+                                                        value={formData.data}
+                                                        onChange={(e) => setFormData({...formData, data: e.target.value})}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="form-group" style={{gridColumn:'1/-1'}}>
+                                                    <label>Ragione Sociale <small style={{color:'#888',fontWeight:'normal'}}>(solo per aziende — lascia vuoto per privati)</small></label>
+                                                    <input
+                                                        type="text"
+                                                        value={formData.ragioneSociale}
+                                                        onChange={(e) => setFormData({...formData, ragioneSociale: e.target.value})}
+                                                        placeholder="Es. Mario Rossi S.r.l."
+                                                    />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Nome</label>
+                                                    <input
+                                                        type="text"
+                                                        value={formData.nome}
+                                                        onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Cognome</label>
+                                                    <input
+                                                        type="text"
+                                                        value={formData.cognome}
+                                                        onChange={(e) => setFormData({...formData, cognome: e.target.value})}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Codice Fiscale</label>
+                                                    <input
+                                                        type="text"
+                                                        value={formData.codiceFiscale}
+                                                        onChange={(e) => setFormData({...formData, codiceFiscale: e.target.value.toUpperCase()})}
+                                                        placeholder="MLRGLN75S44D969C"
+                                                        maxLength="16"
+                                                        style={{fontFamily:'monospace', letterSpacing:'1px'}}
+                                                    />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Data di Nascita</label>
+                                                    <input
+                                                        type="date"
+                                                        value={formData.dataNascita}
+                                                        onChange={(e) => setFormData({...formData, dataNascita: e.target.value})}
+                                                    />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Veicolo</label>
+                                                    <input
+                                                        type="text"
+                                                        value={formData.veicolo}
+                                                        onChange={(e) => setFormData({...formData, veicolo: e.target.value})}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Valore Veicolo €</label>
+                                                    <input
+                                                        type="number"
+                                                        value={formData.valore}
+                                                        onChange={(e) => setFormData({...formData, valore: e.target.value})}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Provvigione Agenzia <small style={{color:'#888',fontWeight:'normal'}}>(calcolata)</small></label>
+                                                    <input
+                                                        type="number"
+                                                        value={formData.valore ? calcolaProvvAgenzia(formData.valore) : 0}
+                                                        readOnly
+                                                        style={{background:'#f0f7e6', fontWeight:'bold', color:'#27ae60', cursor:'default'}}
+                                                    />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Semestre</label>
+                                                    <select
+                                                        value={formData.semestre}
+                                                        onChange={(e) => setFormData({...formData, semestre: e.target.value})}
+                                                    >
+                                                        <option value="1">I Semestre</option>
+                                                        <option value="2">II Semestre</option>
+                                                    </select>
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Durata (mesi)</label>
+                                                    <select
+                                                        value={formData.durata}
+                                                        onChange={(e) => setFormData({...formData, durata: e.target.value})}
+                                                    >
+                                                        <option value="24">24 mesi</option>
+                                                        <option value="36">36 mesi</option>
+                                                        <option value="48">48 mesi</option>
+                                                        <option value="60">60 mesi</option>
+                                                        <option value="72">72 mesi</option>
+                                                        <option value="84">84 mesi</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <button type="submit" className="btn btn-primary">Salva Contratto</button>
+                                        </form>
                                     </div>
                                 )}
                             </div>
@@ -2224,10 +2471,11 @@
 
             if (currentUser === 'andrea') {
                 return (
-                    <DashboardAndrea 
+                    <DashboardAndrea
                         contrattiSimone={contratti.simone}
                         contrattiGiacomo={contratti.giacomo}
                         contrattiMassimo={contratti.massimo}
+                        onAddContratto={handleAddContratto}
                         onLogout={handleLogout}
                     />
                 );
